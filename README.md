@@ -73,6 +73,7 @@ SystemViewer is designed as a containerizable monorepo.
 | ----------------------------- | ------- | --------------------- |
 | Frontend                      | Angular | Application interface |
 | Graph visualization           | D3.js | Interactive dependency graphs |
+| Testing E2E                   | Playwright | Non-regression tests |
 | Backend                       | Python | Application services and business logic |
 | Python tooling                | uv | Dependency and project management |
 | Python type checker           | ty | Static type checking |
@@ -98,12 +99,12 @@ The goal is to maintain a codebase where specifications drive implementation, ra
 
 The project follows a few key principles:
 
-**1. A single source of truth** - All architecture views are derived from a shared domain model
-**2. Explicit relationships** - Dependencies, ownership and hierarchical relationships are first-class domain concepts
-**3. Separation of concerns** - Capabilities, service components, technologies and organizations remain distinct entities
-**4. Extensibility** - Observability integrations and external data providers should be implemented through modular plugins or adapters
-**5. Data portability** - The Information System model should be importable and exportable through documented formats
-**6. Local-first** - The initial version is designed to run locally through a containerized environment, without requiring an enterprise infrastructur
+1. **A single source of truth** - All architecture views are derived from a shared domain model
+2. **Explicit relationships** - Dependencies, ownership and hierarchical relationships are first-class domain concepts
+3. **Separation of concerns** - Capabilities, service components, technologies and organizations remain distinct entities
+4. **Extensibility** - Observability integrations and external data providers should be implemented through modular plugins or adapters
+5. **Data portability** - The Information System model should be importable and exportable through documented formats
+6. **Local-first** - The initial version is designed to run locally through a containerized environment, without requiring an enterprise infrastructur
 
 ## Getting Started
 
