@@ -217,7 +217,13 @@ Significant development activities MUST follow this lifecycle:
 9. Documentation update
 10. Completion review
 
-The level of detail MAY vary according to the complexity and impact of the change, but the fundamental validation steps MUST NOT be bypassed.
+The level of detail and documentation required MAY vary according to the complexity and impact of the change.
+
+Specification and technical plan review and approval MUST be performed whenever required by Sections 3.5 and 3.6.
+
+Simplified processes MAY be used for minor changes that do not trigger these approval requirements.
+
+No simplified process MAY bypass a mandatory approval gate.
 
 ### 3.2 Requirement Analysis
 
@@ -301,6 +307,26 @@ A proposed specification MUST NOT be considered approved until the appropriate h
 ### 3.6 Technical Planning
 
 An approved specification MUST be translated into a technical implementation plan before significant implementation work begins.
+
+The technical plan MUST be reviewed and approved before implementation whenever a change:
+
+- Introduces a new feature or significant capability
+- Affects multiple components or modules
+- Changes architectural boundaries or component responsibilities
+- Introduces or modifies API contracts or integration interfaces
+- Changes the conceptual or logical data model
+- Requires database schema changes or data migrations
+- Introduces significant security or authorization implications
+- Changes significant non-functional requirements
+- Introduces major technology or infrastructure changes
+
+For minor, clearly scoped changes that do not affect these areas, a separate formal technical plan and approval MAY be omitted, provided that:
+
+- The change is covered by an approved specification or an explicitly authorized task
+- Existing architecture and technical conventions are respected
+- No mandatory approval gate is bypassed
+- The implementation approach is sufficiently understood and documented
+- Appropriate validation is performed
 
 The technical plan MUST identify, as applicable:
 

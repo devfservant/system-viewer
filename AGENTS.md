@@ -220,41 +220,20 @@ Agents SHOULD favor tasks that can be implemented and validated independently.
 
 ### 3.7 Implementation Authorization
 
-Agents MUST NOT begin significant implementation before:
+Agents MUST follow the specification and technical planning approval requirements defined in `CONTRIBUTING.md`, Sections 3.5 and 3.6.
+
+Before significant implementation begins, agents MUST verify that:
 
 - The relevant specification has been reviewed and approved
-- The technical implementation plan has been reviewed and approved
+- The technical implementation plan has been reviewed and approved whenever required
 - Required architecture and data model decisions have been validated
 - Necessary dependencies and constraints have been identified
 
-Technical implementation plan approval is mandatory whenever a change:
+For minor changes qualifying for the simplified process defined in `CONTRIBUTING.md`, Section 3.6, agents MAY proceed without a separate formal technical plan and approval.
 
-- Introduces a new feature or significant capability
-- Affects multiple components or modules
-- Changes architectural boundaries or component responsibilities
-- Introduces or modifies API contracts or integration interfaces
-- Changes the conceptual or logical data model
-- Requires database schema changes or data migrations
-- Introduces significant security or authorization implications
-- Changes significant non-functional requirements
-- Introduces major technology or infrastructure changes
+Agents MUST NOT use this simplified process to bypass mandatory specification, architecture, data model or other approval requirements.
 
-For minor, clearly scoped changes that do not affect these areas, agents MAY proceed without a separate technical plan approval, provided that:
-
-- The change is covered by an approved specification or an explicitly authorized task
-- Existing architecture and technical conventions are respected
-- No mandatory approval gate is bypassed
-- Appropriate validation is performed
-
-Examples of changes that may qualify for this simplified process include:
-
-- Focused bug fixes
-- Minor implementation corrections
-- Documentation corrections
-- Non-functional refactoring within an existing component
-- Patch or minor dependency updates permitted by Section 6.4
-
-When in doubt, agents MUST present the proposed technical approach and request human approval before implementation.
+If the task reveals that the original scope or assumptions are incorrect, agents MUST stop the affected work and request guidance when necessary.
 
 ### 3.8 Specification and Plan Changes
 
@@ -392,8 +371,9 @@ Agents MUST NOT independently introduce a competing canonical modeling format.
 
 Before modifying code, agents MUST:
 
-- Read the approved specification
-- Read the approved technical implementation plan
+- Read the relevant approved specification, or verify that the task is explicitly authorized and does not require a separate specification
+- Read the approved technical implementation plan when required by Section 3.7
+- When a separate technical plan is not required, review the available task description, requirements and relevant architecture documentation
 - Inspect the impacted implementation
 - Understand existing conventions and dependencies
 - Identify potential regressions
