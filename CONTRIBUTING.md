@@ -1,4 +1,3 @@
-
 # Contributing to SystemViewer
 
 Thank you for your interest in contributing to SystemViewer.
@@ -38,7 +37,7 @@ Before contributing, familiarize yourself with the following documentation:
 | `docs/data-model/` | Conceptual, logical and physical data models |
 | `docs/development/` | Technology stack, coding standards and development practices |
 | `specs/` | Feature-specific SDD specifications and implementation plans |
-| `.agents/` | Agent rules, workflows and reusable skills |
+| `.agents/` | Repository-specific agent instructions and reusable capabilities |
 
 When documentation conflicts, do not silently choose one interpretation. Identify the conflict and request clarification.
 
