@@ -480,17 +480,32 @@ Contributors MUST:
 
 ### 4.7 Dependency Management
 
-Dependencies MUST be introduced deliberately.
+Dependency management is subject to explicit change control.
 
-Contributors MUST:
+The following operations REQUIRE explicit approval from the project maintainer:
 
-- Prefer existing dependencies when they adequately satisfy the requirement
-- Avoid unnecessary or redundant packages
-- Consider maintenance status, security and compatibility
-- Respect approved versions and dependency management conventions
-- Justify significant dependency changes
+- Adding a new direct dependency, whether runtime, development or tooling-related
+- Removing an existing direct dependency
+- Upgrading a dependency to a new major version
+- Downgrading any dependency version
 
-New major dependencies or changes to the approved technology stack require review and approval.
+The following operations MAY be performed without additional approval:
+
+- Upgrading an existing dependency to a newer patch version
+- Upgrading an existing dependency to a newer minor version within the same major version
+
+All dependency changes MUST:
+
+- Be compatible with the approved technology stack
+- Be justified by a clear technical need
+- Consider security, maintenance and compatibility implications
+- Be reflected consistently in dependency declarations and lockfiles
+
+Changes to transitive dependencies resulting from an approved dependency update do not require separate approval, unless they introduce significant compatibility, security or operational implications.
+
+Dependency updates MUST NOT introduce unnecessary dependencies or increase the maintenance burden without justification.
+
+The approved technology stack is documented in `docs/development/stack.md`.
 
 ### 4.8 Documentation Quality
 
