@@ -1,0 +1,42 @@
+# Structure
+
+```text
+docs/
+├── product/
+│
+├── architecture/
+│   ├── system-overview.md
+│   ├── architectural-principles.md
+│   ├── component-architecture.md
+│   └── decisions/
+│
+├── development/
+│   ├── stack.md
+│   ├── coding-standards.md
+│   └── testing-strategy.md
+│
+├── modules/
+│   ├── technical-foundation/
+│   │   ├── authentication/
+│   │   ├── user-administration/
+│   │   ├── internationalization/
+│   │   ├── error-management/
+│   │   └── observability/
+│   │
+│   ├── domain-core/
+│   │   ├── domain-overview.md
+│   │   └── ...
+│   │
+│   ├── system-explorer/
+│   ├── system-modeling/
+│   │
+│   └── extensions/
+│       ├── end-of-life/
+│       ├── operational-observability/
+│       └── repository-integrations/
+│
+└── data-model/
+    ├── conceptual/
+    ├── logical/
+    └── physical/
+```
