@@ -360,7 +360,9 @@ Tasks SHOULD be sufficiently granular to support incremental implementation and 
 
 ### 3.8 Implementation
 
-Implementation MUST follow the approved specification and technical plan.
+Implementation MUST follow the approved specification and the approved technical implementation plan, whenever such a plan is required.
+
+For changes qualifying for the simplified process defined in Section 3.6, implementation MUST follow the explicitly authorized task and the applicable requirements and technical conventions.
 
 Changes MUST be incremental, focused and consistent with existing architecture and development standards.
 

@@ -173,7 +173,9 @@ Agents MUST NOT create competing specifications for requirements already covered
 
 ### 3.4 Specification Approval
 
-Before implementation, agents MUST verify that the relevant specification has been approved.
+Before implementation, agents MUST verify that the relevant specification has been reviewed and approved whenever required by `CONTRIBUTING.md`, Section 3.5.
+
+For tasks that do not require a separate specification, agents MUST verify that the task is explicitly authorized and sufficiently documented.
 
 An unapproved specification MUST NOT be treated as an implementation authorization.
 
@@ -588,7 +590,7 @@ They MUST NOT silently convert proposals into approved decisions.
 
 ### 9.2 Technical Autonomy
 
-Within an approved specification and technical plan, agents MAY make reasonable implementation decisions when:
+Within the scope of an approved specification and, whenever required, an approved technical implementation plan, agents MAY make reasonable implementation decisions when:
 
 - The decision does not change expected behavior
 - Existing architecture and conventions are respected
@@ -675,7 +677,7 @@ A task MUST NOT be considered complete solely because the requested code or docu
 Before declaring a significant task complete, agents MUST verify all applicable criteria.
 
 - [ ] The implementation follows an approved specification
-- [ ] The technical implementation plan has been respected
+- [ ] The technical implementation plan has been respected, whenever required
 - [ ] Relevant acceptance criteria are satisfied
 - [ ] Architecture principles and accepted decisions are respected
 - [ ] The data model remains consistent
