@@ -1,333 +1,776 @@
-# Contributing to SystemViewer
-
-Thank you for your interest in contributing to SystemViewer.
-
-This document describes the development principles, contribution process and workflows used to build and maintain SystemViewer.
-
-SystemViewer follows a **Specification-Driven Development (SDD)** approach, with AI-assisted development as a first-class part of the engineering workflow.
-
-The objective is to ensure that every implementation is driven by explicit requirements, aligned with the architecture and consistent with the domain model.
+# Contribution Guidelines
 
 ## 1. Project Philosophy
 
-SystemViewer development is guided by the following principles:
+This repository follows high standards of software engineering, with a strong emphasis on rigor, consistency, maintainability and long-term sustainability.
 
-- **Specification first:** Features must be specified before implementation
-- **Architecture consistency:** All contributions must respect the documented architectural principles and decisions
-- **Domain integrity:** The domain model is a central asset and must remain consistent across the application
-- **Single Source of Truth:** Requirements, specifications and architecture decisions must be maintained in the Git repository
-- **Testability:** Every implementation must include appropriate validation and automated tests
-- **AI-assisted development:** AI coding agents are encouraged, provided they follow the project's specifications, rules and workflows
-- **Continuous integration:** Development follows a Trunk-Based Development approach, keeping the main branch as the central integration point
+All development activities MUST adhere to the following principles.
 
-The repository documentation is the authoritative reference for project requirements and engineering decisions.
+### 1.1 Engineering Excellence
+
+Software MUST be designed and implemented with maintainability, reliability, extensibility and quality as first-class concerns.
+
+Development decisions MUST be based on sound engineering principles rather than short-term implementation convenience.
+
+### 1.2 Specification-Driven Development
+
+Development MUST be driven by explicit, reviewed and approved specifications.
+
+Requirements, constraints, expected behavior and acceptance criteria MUST be established before implementation begins.
+
+Specifications are the reference against which implementation and validation are performed.
+
+### 1.3 Architecture by Design
+
+Architecture MUST be intentional, documented and consistent.
+
+Design decisions MUST account for:
+
+- Separation of concerns
+- Clear component and module boundaries
+- Low coupling and high cohesion
+- Explicit interfaces and contracts
+- Appropriate abstraction levels
+- Extensibility without unnecessary complexity
+
+Significant architectural decisions MUST be documented and traceable.
+
+### 1.4 Domain and Data Integrity
+
+Domain concepts, business rules and data structures MUST be explicitly modeled.
+
+Data integrity and consistency MUST be preserved across all layers of the application.
+
+Changes to the domain model MUST be justified, documented and validated.
+
+### 1.5 Quality by Design
+
+Quality MUST be built into the development process rather than treated as a final verification step.
+
+Code quality, automated testing, security, performance and maintainability MUST be considered throughout the development lifecycle.
+
+### 1.6 Incremental and Controlled Development
+
+Development MUST proceed through small, coherent and verifiable increments.
+
+Changes MUST remain focused on their intended scope.
+
+Unrelated refactoring, speculative functionality and unnecessary complexity MUST be avoided.
+
+### 1.7 Documentation as an Engineering Asset
+
+Documentation is an integral part of the software engineering process.
+
+Requirements, architecture decisions, data models, technical conventions and implementation-related documentation MUST remain consistent with the actual state of the repository.
+
+Documentation MUST be treated as a maintained engineering asset, not as an optional deliverable.
 
 ## 2. Repository Documentation
 
-Before contributing, familiarize yourself with the following documentation:
+The Git repository is the authoritative source of truth for project documentation, specifications, architecture decisions and implementation.
 
-| Document | Purpose |
+All contributors and AI agents MUST consult the relevant documentation before proposing or implementing changes.
+
+### 2.1 Documentation Structure
+
+The repository documentation is organized according to the following structure.
+
+| Location | Responsibility |
 |---|---|
-| `README.md` | Project overview and introduction |
-| `CONTRIBUTING.md` | Contribution guidelines and development workflow |
-| `AGENTS.md` | General instructions for AI coding agents |
+| `README.md` | Repository overview and entry point |
+| `CONTRIBUTING.md` | Engineering principles, development methodology and contribution guidelines |
+| `AGENTS.md` | Operating instructions for AI coding agents |
 | `docs/product/` | Product vision, scope, personas and roadmap |
-| `docs/specifications/` | Shared product, functional, domain and technical requirements |
-| `docs/architecture/` | Architecture principles, system design and architecture decisions |
+| `docs/specifications/` | Shared and cross-cutting specifications |
+| `docs/architecture/` | Architecture principles, system design, diagrams and ADRs |
 | `docs/data-model/` | Conceptual, logical and physical data models |
-| `docs/development/` | Technology stack, coding standards and development practices |
-| `specs/` | Feature-specific SDD specifications and implementation plans |
-| `.agents/` | Repository-specific agent instructions and reusable capabilities |
+| `docs/development/` | Technology stack, coding standards and testing strategy |
+| `specs/` | Feature-specific specifications and implementation plans |
+| `.agents/rules/` | Specialized rules for AI agents |
+| `.agents/skills/` | Reusable AI agent skills and procedures |
+| `.agents/agents/` | Specialized custom agent definitions |
 
-When documentation conflicts, do not silently choose one interpretation. Identify the conflict and request clarification.
+This structure defines the intended organization of repository documentation.
 
-## 3. Development Approach: Specification-Driven Development
+Directories and documents MUST be created progressively as their contents become necessary.
 
-SystemViewer uses a hybrid SDD approach.
+Additional documentation areas MAY be introduced when justified by the nature and complexity of the project.
 
-Specifications are organized by feature, while each feature specification covers its relevant business, functional, domain and technical aspects.
+### 2.2 Documentation Responsibilities
 
-Shared technical requirements and cross-cutting specifications are maintained centrally in `docs/specifications/`.
+Each documentation area has a clearly defined responsibility.
 
-### 3.1 Feature Development Lifecycle
+**Project documentation (`docs/product/`)**
 
-Every significant feature follows this lifecycle:
+Describes the product vision, objectives, scope, target users and overall direction.
 
-1. **Discovery**
-   - Understand the business need
-   - Identify existing requirements and related features
-   - Identify impacted domain entities and architecture components
+**Shared specifications (`docs/specifications/`)**
 
-2. **Specification**
-   - Create or update the feature specification
-   - Define scope, actors, functional requirements and business rules
-   - Define acceptance criteria
-   - Identify domain and data constraints
-   - Reference shared technical specifications
-
-3. **Review and Approval**
-   - Review the specification for completeness and consistency
-   - Resolve open questions
-   - Obtain approval before implementation
-
-4. **Technical Planning**
-   - Define the implementation approach
-   - Identify impacted components, APIs and data structures
-   - Identify architecture decisions that may need to be documented
-   - Break down the implementation into manageable tasks
-
-5. **Implementation**
-   - Implement according to the approved specification and plan
-   - Follow architecture principles and coding standards
-   - Add or update automated tests
-
-6. **Validation**
-   - Verify acceptance criteria
-   - Execute relevant automated tests
-   - Validate compatibility with existing features
-   - Update documentation when necessary
-
-7. **Completion**
-   - Ensure the implementation and documentation are consistent
-   - Update task status
-   - Record relevant decisions and known limitations
-
-### 3.2 Feature Specification Structure
-
-Each feature specification should follow a consistent structure.
-
-Typical documents include:
-
-- `spec.md`: Requirements and expected behavior
-- `plan.md`: Technical implementation approach
-- `tasks.md`: Actionable implementation tasks
-
-Additional supporting documents may be created when justified by the complexity of the feature.
-
-Specifications must reference shared requirements, architecture documents and domain models rather than duplicating their content.
-
-### 3.3 Shared Specifications
-
-Some requirements apply across multiple features and must be maintained centrally.
+Defines requirements and conventions that apply across multiple features or components.
 
 Examples include:
 
+- Common functional requirements
 - API conventions and standards
 - Authentication and authorization
 - Error handling
 - Logging and observability
 - Data validation
 - Import and export mechanisms
-- Performance requirements
 - Security requirements
-- Common UI and UX conventions
+- Performance requirements
+- Accessibility requirements
+- Common UX/UI conventions
 
-Feature specifications must reference these shared requirements whenever applicable.
+**Architecture documentation (`docs/architecture/`)**
 
-## 4. Architecture and Domain Model Governance
+Describes the architecture, its principles, structural organization and significant technical decisions.
 
-The architecture and domain model are shared foundations of SystemViewer.
+Architecture Decision Records (ADRs) are maintained in this area.
 
-Contributions must respect the documentation maintained in:
+**Data model documentation (`docs/data-model/`)**
 
-- `docs/architecture/`
-- `docs/architecture/decisions/`
-- `docs/data-model/`
+Defines the conceptual, logical and physical representations of the data model.
 
-### 4.1 Architecture Decisions
+The canonical representation of the data model MUST be clearly identified.
 
-Significant architecture changes must be documented through Architecture Decision Records (ADRs).
+**Development documentation (`docs/development/`)**
 
-An ADR should describe:
+Defines shared technical conventions and development practices, including:
 
-- Context and problem
-- Decision
-- Alternatives considered
-- Consequences and trade-offs
+- Technology stack and versions
+- Coding standards
+- Testing strategy
+- Build and execution conventions
+- Development tooling
 
-Existing accepted ADRs must not be silently overridden.
+**Feature specifications (`specs/`)**
 
-### 4.2 Domain Model Changes
+Contains the specifications and implementation plans associated with individual features.
 
-Changes to domain entities, relationships, attributes or business rules must be evaluated carefully.
+Each feature MUST have an identifiable documentation scope.
 
-Any change to the domain model must:
+### 2.3 Documentation Principles
 
-1. Identify the impacted entities and relationships
-2. Update the relevant conceptual or logical model
-3. Assess impacts on existing features and specifications
-4. Update physical database definitions and migrations when applicable
-5. Update relevant tests and documentation
+All contributors MUST:
 
-The domain model must remain coherent and authoritative across the application.
+- Prefer updating existing documentation over creating duplicates
+- Maintain a clear distinction between requirements, specifications, architecture decisions and implementation details
+- Reference authoritative documentation instead of duplicating its content
+- Keep documentation consistent with approved decisions and implementation
+- Identify and correct outdated or contradictory information
+- Clearly distinguish approved decisions from proposals and working documents
 
-## 5. AI-Assisted Development
+### 2.4 Sources of Truth
 
-AI coding agents, including Google Antigravity, are first-class development tools in SystemViewer.
+When multiple documents address related subjects, their responsibilities MUST remain distinct.
 
-However, AI agents must operate within the project's documented engineering constraints.
+The following principles apply:
 
-### 5.1 Mandatory Rules
+1. Product documentation establishes the overall product direction
+2. Approved requirements define expected outcomes and constraints
+3. Approved specifications define expected behavior
+4. The canonical data model defines domain entities, attributes and relationships
+5. Accepted ADRs record architectural decisions
+6. Shared technical specifications define cross-cutting technical requirements
+7. Feature specifications define feature-specific requirements and implementation plans
+8. Source code implements the approved specifications and decisions
 
-AI agents must:
+If inconsistencies are identified between authoritative sources, they MUST be explicitly reported and resolved rather than silently interpreted.
 
-- Read and follow `AGENTS.md` and applicable agent rules
-- Review existing specifications before proposing or implementing changes
-- Respect accepted architecture decisions
-- Use the documented domain model as the reference for domain-related implementation
-- Avoid introducing undocumented business rules
-- Avoid changing architecture or technology choices without explicit justification and approval
-- Update impacted documentation when requirements or implementation decisions change
-- Implement appropriate automated tests
-- Report assumptions, unresolved questions and deviations
+Existing implementation MUST NOT automatically override approved requirements, specifications or architecture decisions.
 
-### 5.2 Agent Workflows
+### 2.5 Documentation Traceability
 
-Reusable workflows are maintained in `.agents/workflows/`.
+Significant changes MUST maintain traceability between:
 
-They should cover recurring activities such as:
+- Original requirements
+- Specifications
+- Architecture decisions
+- Data model changes
+- Technical implementation plans
+- Implementation tasks
+- Tests and validation results
 
-- Creating a new feature specification
-- Reviewing and validating specifications
-- Generating technical implementation plans
-- Breaking down implementation tasks
-- Implementing approved features
-- Reviewing code and tests
-- Updating documentation and specifications
+Documentation MUST make it possible to understand why a change was introduced, what it affects and how it was validated.
 
-Agents must not treat successful code generation as proof that a feature is complete.
+## 3. Development Methodology
 
-Completion requires validation against the approved requirements and acceptance criteria.
+The repository follows a Specification-Driven Development (SDD) approach.
 
-### 5.3 Human Oversight
+Specifications are the primary reference for understanding what MUST be implemented, why it is required and how the expected outcome MUST be validated.
 
-Human approval is required for:
+Implementation MUST be driven by approved specifications rather than assumptions or undocumented decisions.
 
-- Significant changes to product scope
-- Changes to business rules
-- Changes to the domain model
-- Changes to accepted architecture decisions
-- Changes to the technology stack
-- Significant security or data governance decisions
+### 3.1 Development Lifecycle
 
-AI agents may propose these changes but must not independently establish them as project decisions.
+Significant development activities MUST follow this lifecycle:
 
-## 6. Coding Standards and Testing
+1. Discovery and requirement analysis
+2. Specification creation or update
+3. Specification review and approval
+4. Technical analysis and implementation planning
+5. Technical plan review and approval
+6. Task breakdown
+7. Incremental implementation
+8. Testing and validation
+9. Documentation update
+10. Completion review
 
-All contributions must follow the standards documented in:
+The level of detail MAY vary according to the complexity and impact of the change, but the fundamental validation steps MUST NOT be bypassed.
 
-- `docs/development/stack.md`
-- `docs/development/coding-standards.md`
-- `docs/development/testing-strategy.md`
+### 3.2 Requirement Analysis
 
-Contributions should include appropriate tests at the relevant levels:
+Before creating or modifying a specification, contributors MUST understand the underlying need.
+
+Requirement analysis MUST identify, as applicable:
+
+- Business objectives
+- Functional expectations
+- Domain concepts and business rules
+- User interactions and use cases
+- Data requirements
+- Technical constraints
+- Non-functional requirements
+- Dependencies and integration requirements
+- Acceptance criteria
+
+Ambiguities, contradictions and missing information MUST be identified explicitly.
+
+Assumptions MUST be documented and MUST NOT be presented as confirmed requirements.
+
+### 3.3 Specification Organization
+
+Specifications are organized at two complementary levels.
+
+**Shared specifications**
+
+Maintained in `docs/specifications/`.
+
+They define requirements and conventions applicable across multiple features or components.
+
+**Feature-specific specifications**
+
+Maintained in `specs/`.
+
+Each feature SHOULD have its own directory containing, at a minimum:
+
+- `spec.md`: Requirements, expected behavior and acceptance criteria
+- `plan.md`: Technical implementation approach
+- `tasks.md`: Actionable implementation tasks
+
+Additional documents MAY be created when justified by the complexity of the feature.
+
+### 3.4 Specification Content
+
+Specifications MUST be sufficiently detailed to support implementation, review and validation.
+
+Depending on their scope, they SHOULD address:
+
+- Business requirements
+- Functional requirements
+- Domain concepts and business rules
+- Data requirements
+- Technical requirements
+- Non-functional requirements
+- Constraints and dependencies
+- Acceptance criteria
+
+Requirements MUST be explicit, unambiguous and verifiable whenever possible.
+
+Specifications MUST distinguish mandatory requirements from recommendations and optional behavior.
+
+### 3.5 Specification Review and Approval
+
+Specifications MUST be reviewed before implementation.
+
+Human approval is required before proceeding with significant implementation work.
+
+Approval is particularly important when changes affect:
+
+- Business requirements or rules
+- Functional behavior
+- Domain concepts or relationships
+- Data structures and integrity constraints
+- Architecture or major technical decisions
+- Security or data governance
+- Public interfaces and compatibility
+
+A proposed specification MUST NOT be considered approved until the appropriate human validation has taken place.
+
+### 3.6 Technical Planning
+
+An approved specification MUST be translated into a technical implementation plan before significant implementation work begins.
+
+The technical plan MUST identify, as applicable:
+
+- Impacted components and modules
+- Relevant architecture principles and decisions
+- Data model implications
+- Interfaces and integration contracts
+- Required dependencies
+- Implementation approach
+- Testing strategy
+- Migration requirements
+- Potential risks and regressions
+
+Technical plans MUST remain consistent with the approved specification and existing architecture.
+
+Significant deviations MUST be reviewed and approved before implementation continues.
+
+### 3.7 Task Breakdown
+
+Implementation plans MUST be decomposed into actionable tasks.
+
+Tasks SHOULD:
+
+- Have a clearly defined scope
+- Describe an expected outcome
+- Identify relevant dependencies
+- Include validation requirements
+- Reference the corresponding specification and technical plan
+
+Tasks SHOULD be sufficiently granular to support incremental implementation and validation.
+
+### 3.8 Implementation
+
+Implementation MUST follow the approved specification and technical plan.
+
+Changes MUST be incremental, focused and consistent with existing architecture and development standards.
+
+New requirements or implementation constraints discovered during development MUST be reported and assessed.
+
+Implementation MUST NOT silently introduce changes to approved requirements or architectural decisions.
+
+### 3.9 Testing and Validation
+
+Implementation MUST be validated against the approved acceptance criteria.
+
+Testing MUST be performed throughout development rather than postponed until completion.
+
+The appropriate testing scope depends on the nature, complexity and impact of the change.
+
+Validation MUST cover relevant expected behavior, edge cases, failure scenarios and potential regressions.
+
+### 3.10 Specification Evolution
+
+Specifications are maintained throughout the lifecycle of the software.
+
+When new information or implementation constraints require a change:
+
+1. Identify the affected requirements
+2. Assess the impact on dependent specifications and components
+3. Explain the reason for the proposed change
+4. Obtain the required approval
+5. Update the relevant documentation
+6. Adjust the technical plan and tasks
+7. Reassess the validation strategy
+
+Approved specifications MUST NOT be silently modified to accommodate implementation convenience.
+
+## 4. Engineering Standards
+
+All development activities MUST comply with documented engineering standards and established architecture decisions.
+
+### 4.1 Architecture and Design
+
+Architecture MUST be intentional, documented and consistent.
+
+Contributors MUST:
+
+- Respect established architectural boundaries
+- Maintain clear separation of concerns
+- Favor high cohesion and low coupling
+- Use explicit interfaces and contracts
+- Avoid unnecessary dependencies between components
+- Apply appropriate design patterns
+- Avoid premature abstraction and unnecessary complexity
+
+Significant architectural changes MUST be justified, reviewed and documented through ADRs.
+
+Existing accepted ADRs MUST NOT be silently overridden.
+
+### 4.2 Data Modeling and Integrity
+
+The documented data model is authoritative for domain structures and relationships.
+
+Contributors MUST:
+
+- Consult the existing model before introducing new entities or attributes
+- Reuse established domain concepts whenever appropriate
+- Respect defined relationships, cardinalities and constraints
+- Preserve domain invariants
+- Avoid redundant or inconsistent representations
+- Assess the impact of changes on persistence and data migration
+
+Significant changes to the conceptual or logical data model require explicit review and approval.
+
+The physical data model and implementation MUST remain consistent with the approved logical model.
+
+### 4.3 Code Quality
+
+Code MUST be designed for readability, maintainability and testability.
+
+Contributors MUST:
+
+- Follow documented coding standards
+- Use consistent naming conventions
+- Prefer explicit and predictable behavior
+- Keep functions and modules focused
+- Avoid unnecessary duplication
+- Handle errors explicitly
+- Remove dead code and obsolete workarounds
+- Avoid unnecessary abstractions and dependencies
+
+Code MUST NOT rely on undocumented behavior or unexplained technical assumptions.
+
+### 4.4 Security
+
+Security MUST be considered throughout the development lifecycle.
+
+Contributors MUST:
+
+- Validate external and user-provided input
+- Apply appropriate authentication and authorization controls
+- Follow the principle of least privilege
+- Protect sensitive information
+- Avoid hardcoded secrets and credentials
+- Handle errors without exposing sensitive implementation details
+- Use secure defaults and established security practices
+
+Security implications MUST be assessed whenever a change affects data access, authentication, authorization, integrations or external interfaces.
+
+### 4.5 Performance and Scalability
+
+Performance MUST be considered during design and implementation.
+
+Contributors SHOULD:
+
+- Avoid unnecessary processing and data transfers
+- Consider the cost of database queries and external calls
+- Identify potential bottlenecks
+- Avoid premature optimization
+- Use measurements and evidence to justify significant optimizations
+
+Performance-related changes MUST NOT compromise correctness, security or maintainability.
+
+### 4.6 Testing Strategy
+
+Testing MUST be an integral part of implementation.
+
+The detailed testing strategy and tooling are documented in `docs/development/testing-strategy.md`.
+
+Depending on the nature of the change, validation MAY include:
 
 - Unit tests
 - Integration tests
 - API tests
-- End-to-end tests when applicable
+- End-to-end tests
+- Contract tests
+- Data model and migration tests
+- Regression tests
 
-Tests must validate expected behavior and relevant business rules.
+Contributors MUST:
 
-Do not remove or weaken existing tests simply to make an implementation pass.
+- Add tests for new behavior
+- Update tests when existing behavior changes
+- Cover relevant edge cases and failure scenarios
+- Avoid weakening existing tests to make an implementation pass
+- Execute the relevant quality checks before considering a change complete
 
-## 7. Contribution Process and Git Workflow
+### 4.7 Dependency Management
 
-### 7.1 Current Contribution Policy
+Dependencies MUST be introduced deliberately.
 
-At this stage of the project, the GitHub repository only allows external contributors to open issues.
+Contributors MUST:
 
-Pull requests are not currently accepted.
+- Prefer existing dependencies when they adequately satisfy the requirement
+- Avoid unnecessary or redundant packages
+- Consider maintenance status, security and compatibility
+- Respect approved versions and dependency management conventions
+- Justify significant dependency changes
 
-Issues are the official entry point for:
+New major dependencies or changes to the approved technology stack require review and approval.
 
-- Bug reports
-- Feature requests
-- Improvement proposals
-- Documentation corrections
-- Questions and discussions about project behavior
+### 4.8 Documentation Quality
 
-Before opening an issue, contributors should check whether a similar issue already exists.
+Technical documentation MUST be accurate, structured and maintainable.
 
-Issues should provide enough context to understand the request, including:
+Changes affecting requirements, architecture, data structures, APIs, technical conventions or testing procedures MUST be accompanied by the relevant documentation updates.
 
-- A clear title and description
-- The motivation or problem being addressed
-- Expected behavior or outcome
-- Relevant examples, screenshots or technical context when applicable
+Documentation MUST NOT contradict the implementation or approved decisions.
 
-### 7.2 Trunk-Based Development
+## 5. Git and Integration Workflow
 
-SystemViewer follows a Trunk-Based Development approach.
+The repository follows Trunk-Based Development.
 
-The `main` branch is the single central integration point and the authoritative representation of the current development state.
+The objective is to maintain a continuously integrated, consistent and usable codebase through small, frequent and controlled changes.
 
-The development workflow is based on:
+### 5.1 Trunk-Based Development Principles
 
-- Keeping the main branch continuously integrable
-- Making small, focused and incremental changes
-- Integrating changes frequently
-- Avoiding long-lived development branches
-- Keeping automated tests and quality checks green
-- Ensuring that the main branch remains in a consistent and usable state
+Development activities MUST follow these principles:
 
-Development should favor small changes that can be validated independently.
+- Integrate changes frequently
+- Keep changes small, focused and independently verifiable
+- Avoid long-lived development divergence
+- Maintain a continuously integrable codebase
+- Validate changes before integration
+- Keep the shared codebase in a consistent and usable state
 
-### 7.3 Commit Messages
+Integration discipline is a shared responsibility.
 
-Use clear and descriptive commit messages.
+### 5.2 Integration Requirements
 
-Recommended format:
+Contributors MUST:
 
-`<type>: <description>`
+- Follow the established integration process
+- Prefer incremental integration over large batches of changes
+- Avoid accumulating unrelated modifications
+- Ensure compatibility with the existing codebase
+- Execute relevant quality checks before integration
+- Resolve integration issues as early as possible
+- Avoid integrating incomplete or knowingly unstable changes
+
+Changes MUST NOT be considered ready for integration solely because implementation is complete.
+
+The associated specifications, tests and documentation MUST also satisfy the applicable completion criteria.
+
+### 5.3 Commit Message Convention
+
+All commits MUST follow the Conventional Commits 1.0.0 specification.
+
+Reference: https://www.conventionalcommits.org/en/v1.0.0/
+
+Commit messages MUST be structured and descriptive, following this format:
+
+```text
+<type>[optional scope][!]: <description>
+
+[optional body]
+
+[optional footer(s)]
+```
+
+#### Commit Message Structure
+
+**Type**
+
+The type MUST be a noun describing the nature of the change.
+
+The following types are adopted as the repository's recommended vocabulary:
+
+| Type | Purpose |
+|---|---|
+| `feat` | Introduces a new feature |
+| `fix` | Corrects a defect |
+| `build` | Changes build configuration or build-related dependencies |
+| `chore` | Performs maintenance tasks |
+| `ci` | Changes continuous integration configuration |
+| `docs` | Adds or modifies documentation |
+| `perf` | Improves performance |
+| `refactor` | Restructures code without changing externally observable behavior |
+| `revert` | Reverts a previous commit |
+| `style` | Changes formatting or code style without affecting behavior |
+| `test` | Adds or modifies tests |
+
+According to Conventional Commits:
+
+- `feat` MUST be used when introducing a new feature
+- `fix` MUST be used when correcting a defect
+- Other types MAY be used according to the nature of the change
+
+**Scope**
+
+A scope MAY be provided after the type.
+
+It MUST be a noun describing the section or component of the codebase affected by the change.
+
+The scope MUST be enclosed in parentheses.
 
 Examples:
 
-- `feat: add dependency management`
-- `fix: correct component ownership validation`
-- `docs: update domain model documentation`
-- `refactor: simplify API service structure`
-- `test: add dependency validation tests`
+- `feat(authentication):`
+- `fix(api):`
+- `docs(architecture):`
 
-Recommended commit types:
+Scopes SHOULD remain concise and consistent with the repository's naming conventions.
 
-- `feat`: New functionality
-- `fix`: Bug correction
-- `docs`: Documentation changes
-- `refactor`: Code restructuring without behavior changes
-- `test`: Test-related changes
-- `build`: Build system and dependency changes
-- `chore`: Maintenance tasks
+**Description**
 
-## 8. Definition of Done
+The description MUST immediately follow the colon and space after the type and optional scope.
 
-A contribution is considered complete when:
+It SHOULD:
 
-- [ ] The implementation matches the approved specification
-- [ ] All relevant acceptance criteria are satisfied
-- [ ] Architecture principles and decisions are respected
-- [ ] The domain model remains consistent
-- [ ] Appropriate automated tests have been added or updated
-- [ ] Relevant tests pass
-- [ ] Documentation and specifications are up-to-date
-- [ ] No unresolved critical issue remains
-- [ ] The changes have been validated against the project's quality standards
+- Provide a concise summary of the change
+- Use the imperative mood
+- Avoid unnecessary technical details
+- Clearly communicate the purpose of the commit
 
-Additional criteria may apply depending on the feature.
+#### Commit Message Body
 
-## 9. Questions and Clarifications
+A body MAY be provided after the description.
 
-If a requirement is ambiguous, incomplete or contradictory:
+It MUST be separated from the description by a blank line.
 
-1. Identify the ambiguity or conflict
-2. Document the question in the relevant specification
-3. Avoid making assumptions that could impact business behavior or architecture
-4. Request clarification before proceeding with the affected implementation
+The body SHOULD provide additional context when necessary, including:
 
-For minor implementation details that do not affect product behavior or architecture, contributors may use reasonable engineering judgment and document relevant assumptions.
+- The motivation behind the change
+- Relevant technical considerations
+- Important implementation decisions
+- Potential implications or limitations
 
-## 10. Guiding Principle
+The body MAY contain multiple paragraphs.
 
-**Specifications define what SystemViewer must do. Architecture defines how the system is structured. The domain model defines the concepts and relationships the system manages. Code implements these definitions.**
+#### Footers
 
-All contributions must preserve the consistency between these four elements.
+One or more footers MAY be provided after the body, separated by a blank line.
+
+Footers can be used to reference related issues, provide additional metadata or describe breaking changes.
+
+Footer tokens MUST follow the Conventional Commits format.
+
+Examples:
+
+```text
+Refs: #123
+Reviewed-by: John Doe
+```
+
+#### Breaking Changes
+
+Breaking changes MUST be explicitly identified.
+
+Conventional Commits provides two mechanisms:
+
+1. Append `!` immediately before the colon in the commit header
+2. Include a `BREAKING CHANGE:` footer followed by a description
+
+Both mechanisms MAY be used together.
+
+Examples:
+
+```text
+feat(api)!: replace legacy authentication contract
+```
+
+```text
+feat(api): replace legacy authentication contract
+
+BREAKING CHANGE: Existing clients MUST use the new authentication
+endpoint and update their token handling implementation.
+```
+
+The `BREAKING CHANGE` token MUST be uppercase.
+
+Breaking changes MAY be associated with any commit type.
+
+#### Commit Message Examples
+
+```text
+feat(authentication): add refresh token support
+fix(api): handle missing pagination parameters
+refactor(domain): extract validation rules
+perf(database): optimize entity lookup queries
+docs(architecture): document module boundaries
+test(authentication): cover token expiration scenarios
+build(dependencies): update framework dependencies
+ci(validation): add static analysis checks
+```
+
+#### Commit Discipline
+
+Commits MUST:
+
+- Represent a coherent and logically identifiable change
+- Remain focused on a single concern whenever possible
+- Avoid mixing unrelated modifications
+- Contain no temporary debugging code
+- Avoid unrelated formatting changes
+- Be understandable independently of the implementation session
+
+Commit messages MUST accurately describe the actual change.
+
+When a change covers multiple independent concerns, contributors SHOULD prefer multiple focused commits whenever practical.
+
+### 5.4 Integration Quality
+
+The shared codebase MUST remain continuously integrable.
+
+Relevant automated checks SHOULD be executed regularly, including:
+
+- Build and compilation checks
+- Unit and integration tests
+- Static analysis
+- Linting and formatting checks
+- Security checks
+- Other repository-specific quality checks
+
+Failed checks MUST be investigated and resolved before considering the corresponding change successfully integrated.
+
+Known exceptions MUST be explicitly documented and justified.
+
+### 5.5 Completion and Integration Traceability
+
+Significant changes SHOULD remain traceable to their originating requirements or issues.
+
+Where applicable, commit messages and associated documentation SHOULD reference the relevant issue or specification.
+
+The integration history MUST provide a useful record of the evolution of the codebase.
+
+## 6. Contribution Process
+
+### 6.1 Current Contribution Policy
+
+The repository is currently open to issue creation only.
+
+The only authorized external contribution mechanism on GitHub is the creation of issues.
+
+The following mechanisms are currently not authorized:
+
+- Pull Requests
+- Direct external code contributions
+
+This policy MAY evolve as the project and its contribution process mature.
+
+### 6.2 Issue Types
+
+Issues can be opened to:
+
+- Report bugs
+- Suggest improvements
+- Propose new features
+- Identify documentation gaps
+- Report technical concerns
+- Ask questions about the project
+
+### 6.3 Issue Guidelines
+
+Before opening an issue, contributors SHOULD:
+
+- Check whether a similar issue already exists
+- Provide a clear and descriptive title
+- Explain the context and expected outcome
+- Include relevant technical information when applicable
+- Provide reproduction steps for reported bugs whenever possible
+
+Issues SHOULD remain focused on a single subject to facilitate discussion and tracking.
+
+### 6.4 Issue Review
+
+Project maintainers are responsible for:
+
+- Reviewing submitted issues
+- Requesting additional information when necessary
+- Evaluating relevance and priority
+- Clarifying requirements and expected outcomes
+- Deciding whether a proposed change SHOULD be considered
+
+Opening an issue does not guarantee that the proposed change will be implemented.
+
+### 6.5 Contribution Policy Evolution
+
+The contribution policy MAY evolve as the repository matures.
+
+Any change to the authorized contribution mechanisms MUST be explicitly approved and reflected in this document.
+
+Until such a change is approved, issue creation remains the only authorized external contribution mechanism.
