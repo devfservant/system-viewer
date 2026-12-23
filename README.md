@@ -4,7 +4,7 @@ Understand your Information System. Explore its dependencies. Anticipate its fai
 SystemViewer is an open-source application designed to model, explore and understand complex Information Systems.
 
 It provides a unified view of an organization's Information System, connecting capabilities, service components, technologies, organizational ownership and operational health.  
-Its purpose is to make complex IT landscapes easier to understand, maintain and evolve.
+Its purpose is to **make complex IT landscapes easier to understand, maintain and evolve**.
 
 ## Why SystemViewer?
 
@@ -48,8 +48,8 @@ SystemViewer is being developed incrementally, starting with a local-first MVP.
 - [ ] Navigate direct and transitive dependencies
 - [ ] Focus on selected elements
 - [ ] Include or exclude elements from a visualization
-- [ ] ilter views using labels and architectural attributes
-- [ ] isualize upcoming technology End-of-Life dates
+- [ ] Filter views using labels and architectural attributes
+- [ ] Visualize upcoming technology End-of-Life dates
 - [ ] Visualize component and capability health statuses
 - [ ] Simulate a service component becoming unhealthy
 - [ ] Identify all capabilities impacted by a component outage
@@ -99,18 +99,25 @@ The goal is to maintain a codebase where specifications drive implementation, ra
 
 The project follows a few key principles:
 
-1. **A single source of truth** - All architecture views are derived from a shared domain model
-2. **Explicit relationships** - Dependencies, ownership and hierarchical relationships are first-class domain concepts
-3. **Separation of concerns** - Capabilities, service components, technologies and organizations remain distinct entities
-4. **Extensibility** - Observability integrations and external data providers should be implemented through modular plugins or adapters
-5. **Data portability** - The Information System model should be importable and exportable through documented formats
-6. **Local-first** - The initial version is designed to run locally through a containerized environment, without requiring an enterprise infrastructur
+1. **A single source of truth**  
+   All architecture views are derived from a shared domain model
+2. **Explicit relationships**  
+   Dependencies, ownership and hierarchical relationships are first-class domain concepts
+3. **Separation of concerns**  
+   Capabilities, service components, technologies and organizations remain distinct entities
+4. **Extensibility**  
+   Observability integrations and external data providers should be implemented through modular plugins or adapters
+5. **Data portability**  
+    The Information System model should be importable and exportable through documented formats
+6. **Local-first**  
+    The initial version is designed to run locally through a containerized environment, without requiring an enterprise infrastructure
 
 ## Getting Started
 
 SystemViewer is currently in its early development stage.
 
-Installation and local deployment instructions will be provided as the initial application architecture and containerization are implemented.  
+Installation and local deployment instructions will be provided as the initial application architecture and containerization are implemented.
+
 The intended deployment model is a containerized environment including:
 
 - Angular frontend
