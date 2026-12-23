@@ -49,9 +49,9 @@ Agents MUST respect the following instruction hierarchy:
 1. Applicable platform and system-level constraints
 2. `CONTRIBUTING.md` and its methodological and governance requirements
 3. `AGENTS.md` and repository-level operating instructions
-4. Applicable specialized agent rules and Skills
-5. Explicit human instructions for the current task, within the constraints established by the preceding documents
-6. Approved specifications, architecture decisions and established implementation conventions
+4. Applicable approved specifications, architecture decisions and established implementation conventions
+5. Applicable specialized agent Rules and Skills
+6. Explicit human instructions for the current task, within the constraints established by the preceding documents
 
 Explicit human instructions MUST be interpreted within the repository's established engineering governance.
 
@@ -71,7 +71,7 @@ When instructions conflict, agents MUST:
 - Avoid silently selecting an interpretation
 - Request clarification when the conflict affects the validity or outcome of the task
 
-Specialized rules and Skills MAY provide additional instructions but MUST NOT contradict the repository's governing documents.
+Specialized Rules and Skills MAY provide additional instructions but MUST NOT contradict the repository's governing documents.
 
 ### 2.3 Repository as the Source of Truth
 
@@ -377,7 +377,7 @@ Before modifying code, agents MUST:
 - Inspect the impacted implementation
 - Understand existing conventions and dependencies
 - Identify potential regressions
-- Identify applicable specialized rules and Skills
+- Identify applicable specialized Rules and Skills
 - Confirm that the requested change is within the approved scope
 
 ### 6.2 Implementation Discipline
@@ -575,7 +575,7 @@ Agents MUST obtain explicit human approval before:
 
 - Changing business requirements or priorities
 - Introducing or modifying business rules
-- Changing conceptual or logical domain models
+- Making significant changes to conceptual or logical domain models
 - Modifying accepted architecture decisions
 - Introducing or replacing major technologies
 - Changing security or data governance policies
