@@ -586,182 +586,24 @@ records technology_type(value, description) {
 // TECHNOLOGY
 // =====================================================
 
-Table technology {
+Table technology_product {
   id int [pk, increment]
   name text [not null]
   type text [not null, ref: > technology_type.value]
-  version text
   vendor_id int [ref: > vendor.id]
-
-  indexes {
-    vendor_id
-    (name, version, vendor_id)
-  }
 }
 
-
-// =====================================================
-// TECHNOLOGY SUPPORT STATUS
-// =====================================================
-
-Table technology_support_status {
-  value text [pk]
-  sort_order int [not null, unique]
-  description text
-}
-
-records technology_support_status(value, sort_order, description) {
-  'full_support', 10, 'Full product support, including fixes and updates'
-  'extended_support', 20, 'Extended support with limited maintenance'
-  'security_only', 30, 'Security fixes only'
-  'unsupported', 40, 'No longer supported by the vendor'
-}
-
-
-// =====================================================
-// TECHNOLOGY SUPPORT EVENT
-// =====================================================
-
-Table technology_support_event {
+Table technology_version {
   id int [pk, increment]
-  technology_id int [not null, ref: > technology.id]
-  status text [not null, ref: > technology_support_status.value]
-  date date [not null, note: 'Calendar date, without timezone']
+  technology_product_id bigint [not null, ref: > technology_product.id]
+  version text [not null]
+  release_date date
+  end_of_support_date date [note: 'Date from which there is no more security support']
 
   indexes {
-    technology_id
-    (technology_id, date) [unique]
-    (technology_id, status) [unique]
+    (technology_product_id, version) [unique]
   }
 }
-
-/*
-POSTGRESQL TEMPORAL INTEGRITY CONSTRAINTS:
-
-Technology support events must follow strictly increasing
-sort_order and strictly increasing date for each technology.
-
-Rules:
-- A support status can only occur once per technology.
-- An event date must be strictly later than the previous event.
-- A support status must have a higher sort_order than the
-  previous event.
-- Intermediate statuses may be skipped.
-- Events can be deleted.
-- Events cannot be updated.
-- New events can only be inserted if the resulting support
-  history remains valid.
-
-Example of a valid support history:
-
-  full_support     | 2026-01-01
-  extended_support | 2026-06-01
-  security_only    | 2027-01-01
-  unsupported      | 2028-01-01
-
-Deleting an event is allowed, provided that the remaining
-history stays valid.
-
-Implementation:
-
-1. Validate new events before insertion.
-
-CREATE FUNCTION check_technology_support_event_insert()
-RETURNS trigger AS $$
-DECLARE
-  new_order int;
-  last_order int;
-  last_date date;
-BEGIN
-  -- Serialize concurrent event insertions
-  -- for the same technology.
-  PERFORM pg_advisory_xact_lock(1002, NEW.technology_id);
-
-  SELECT sort_order
-  INTO new_order
-  FROM technology_support_status
-  WHERE value = NEW.status;
-
-  SELECT s.sort_order, e.date
-  INTO last_order, last_date
-  FROM technology_support_event e
-  JOIN technology_support_status s ON s.value = e.status
-  WHERE e.technology_id = NEW.technology_id
-  ORDER BY e.date DESC
-  LIMIT 1;
-
-  IF last_order IS NOT NULL THEN
-    IF NEW.date <= last_date THEN
-      RAISE EXCEPTION
-        'Technology support event date must be later than previous event';
-    END IF;
-
-    IF new_order <= last_order THEN
-      RAISE EXCEPTION
-        'Technology support status must progress monotonically';
-    END IF;
-  END IF;
-
-  RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE TRIGGER trg_check_technology_support_event_insert
-BEFORE INSERT ON technology_support_event
-FOR EACH ROW
-EXECUTE FUNCTION check_technology_support_event_insert();
-
-
-2. Prevent updates.
-
-CREATE FUNCTION prevent_technology_support_event_update()
-RETURNS trigger AS $$
-BEGIN
-  RAISE EXCEPTION
-    'Technology support events cannot be updated. Delete and recreate instead.';
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE TRIGGER trg_prevent_technology_support_event_update
-BEFORE UPDATE ON technology_support_event
-FOR EACH ROW
-EXECUTE FUNCTION prevent_technology_support_event_update();
-
-
-3. Deletions are allowed and do not require a trigger.
-
-4. The following unique constraints are also required:
-
-ALTER TABLE technology_support_event
-ADD CONSTRAINT uq_technology_support_event_technology_date
-UNIQUE (technology_id, date);
-
-ALTER TABLE technology_support_event
-ADD CONSTRAINT uq_technology_support_event_technology_status
-UNIQUE (technology_id, status);
-
-
-5. Reference data integrity:
-
-The sort_order values in technology_support_status must not
-be modified without a controlled migration, as changing them
-may invalidate existing support histories.
-
-6. Concurrency:
-
-The advisory transaction lock serializes insertions for the
-same technology, preventing concurrent transactions from
-inserting conflicting support events.
-
-All technology support event insertions must go through this trigger.
-
-7. End of support:
-
-The date of the 'unsupported' event represents the technology's
-end-of-support date.
-
-If no support event exists, the support status is unknown.
-*/
 
 
 // =====================================================
@@ -770,11 +612,10 @@ If no support event exists, the support status is unknown.
 
 Table service_component_technology {
   system_node_id int [not null, ref: > service_component_details.system_node_id]
-  technology_id int [not null, ref: > technology.id]
+  technology_version_id bigint [not null, ref: > technology_version.id]
 
   indexes {
-    (system_node_id, technology_id) [pk]
-    technology_id
+    (system_node_id, technology_version_id) [pk]
   }
 }
 
