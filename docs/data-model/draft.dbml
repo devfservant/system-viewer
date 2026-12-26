@@ -611,7 +611,7 @@ Table technology_product {
 
 Table technology_version {
   id int [pk, increment]
-  technology_product_id bigint [not null, ref: > technology_product.id]
+  technology_product_id int [not null, ref: > technology_product.id]
   version text [not null]
   release_date date
   end_of_support_date date [note: 'Date from which there is no more security support']
@@ -628,7 +628,7 @@ Table technology_version {
 
 Table service_component_technology {
   system_node_id int [not null, ref: > service_component_details.system_node_id]
-  technology_version_id bigint [not null, ref: > technology_version.id]
+  technology_version_id int [not null, ref: > technology_version.id]
 
   indexes {
     (system_node_id, technology_version_id) [pk]
@@ -697,15 +697,15 @@ records dependency_protocol(value, description) {
 
 Table dependency {
   id int [pk, increment]
-  node_id int [not null, ref: > system_node.id, note: 'Dependent node']
-  enabling_node_id int [not null, ref: > system_node.id, note: 'Node providing the dependency']
+  dependent_node_id int [not null, ref: > system_node.id, note: 'Dependent node']
+  provider_node_id int [not null, ref: > system_node.id, note: 'Node providing the dependency']
   nature text [not null, ref: > dependency_nature.value]
   protocol text [ref: > dependency_protocol.value]
 
   indexes {
-    node_id
-    enabling_node_id
-    (node_id, enabling_node_id)
+    dependent_node_id
+    provider_node_id
+    (dependent_node_id, provider_node_id)
   }
 }
 
@@ -716,7 +716,7 @@ A system node cannot depend on itself.
 
 ALTER TABLE dependency
 ADD CONSTRAINT chk_dependency_distinct_nodes
-CHECK (node_id <> enabling_node_id);
+CHECK (dependent_node_id <> provider_node_id);
 */
 
 
