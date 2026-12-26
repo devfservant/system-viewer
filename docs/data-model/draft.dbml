@@ -4,8 +4,8 @@
 
 Table organization {
   id int [pk, increment]
-  name varchar(255) [not null]
-  level varchar(50) [not null, note: 'squad, tribe, business line, global business unit, company']
+  name text [not null]
+  level text [not null, note: 'squad, tribe, business line, global business unit, company']
   parent_id int [ref: > organization.id]
 
   indexes {
@@ -19,7 +19,7 @@ Table organization {
 // =====================================================
 
 Table system_node_kind {
-  value varchar(50) [pk]
+  value text [pk]
   sort_order int [not null, unique]
   description text
 }
@@ -38,8 +38,8 @@ records system_node_kind(value, sort_order, description) {
 
 Table system_node {
   id int [pk, increment]
-  kind varchar(50) [not null, ref: > system_node_kind.value]
-  name varchar(255) [not null]
+  kind text [not null, ref: > system_node_kind.value]
+  name text [not null]
   purpose text [note: 'The reason why this system node exists']
   parent_id int [ref: > system_node.id]
 
@@ -50,15 +50,33 @@ Table system_node {
 }
 
 /*
-POSTGRESQL INTEGRITY CONSTRAINT:
-Child kind must have a lower sort_order than parent kind.
+POSTGRESQL INTEGRITY CONSTRAINTS:
+
+1. system_node.kind is immutable after creation.
+
+CREATE FUNCTION prevent_system_node_kind_change()
+RETURNS trigger AS $$
+BEGIN
+  IF NEW.kind IS DISTINCT FROM OLD.kind THEN
+    RAISE EXCEPTION 'system_node.kind is immutable after creation';
+  END IF;
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_prevent_system_node_kind_change
+BEFORE UPDATE OF kind ON system_node
+FOR EACH ROW
+EXECUTE FUNCTION prevent_system_node_kind_change();
+
+
+2. Child kind must have a lower sort_order than parent kind.
 
 Hierarchy:
   capability < capability_group
              < service_component
              < service_component_group
-
-Implementation:
 
 CREATE FUNCTION check_system_node_hierarchy()
 RETURNS trigger AS $$
@@ -91,32 +109,21 @@ BEGIN
     RAISE EXCEPTION 'Child kind must have a lower rank than parent kind';
   END IF;
 
-  -- Prevent changing a node kind if its children
-  -- would become invalid.
-  IF EXISTS (
-    SELECT 1
-    FROM system_node child
-    JOIN system_node_kind ck ON ck.value = child.kind
-    WHERE child.parent_id = NEW.id
-      AND ck.sort_order >= child_order
-  ) THEN
-    RAISE EXCEPTION
-      'Changing node kind would invalidate its children';
-  END IF;
-
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trg_check_system_node_hierarchy
-BEFORE INSERT OR UPDATE OF kind, parent_id
+BEFORE INSERT OR UPDATE OF parent_id
 ON system_node
 FOR EACH ROW
 EXECUTE FUNCTION check_system_node_hierarchy();
 
+
 NOTE:
-The strict rank constraint mathematically prevents hierarchy cycles,
-provided all parent-child relationships satisfy the constraint.
+The strict rank constraint mathematically prevents hierarchy cycles.
+
+Since kind is immutable, changing a parent kind cannot invalidate existing children.
 
 Reference sort_order changes must be controlled through migrations,
 as they can invalidate existing hierarchies.
@@ -128,7 +135,7 @@ as they can invalidate existing hierarchies.
 // =====================================================
 
 Table capability_nature {
-  value varchar(50) [pk]
+  value text [pk]
   description text
 }
 
@@ -145,7 +152,7 @@ records capability_nature(value, description) {
 
 Table capability_details {
   system_node_id int [pk, ref: - system_node.id]
-  nature varchar(50) [not null, ref: > capability_nature.value]
+  nature text [not null, ref: > capability_nature.value]
 }
 
 /*
@@ -154,14 +161,43 @@ POSTGRESQL INTEGRITY CONSTRAINT:
 A capability_details record can only reference a system_node
 whose kind = 'capability'.
 
-Implementation:
-Use a trigger on INSERT/UPDATE of capability_details.
+The following generic trigger function validates both
+capability_details and service_component_details.
 
-Also prevent changing system_node.kind if an existing
-capability_details record would become invalid.
+CREATE FUNCTION check_system_node_details_kind()
+RETURNS trigger AS $$
+DECLARE
+  actual_kind text;
+BEGIN
+  SELECT kind INTO actual_kind
+  FROM system_node
+  WHERE id = NEW.system_node_id
+  FOR UPDATE;
 
-For concurrency safety, lock the referenced system_node
-row with SELECT ... FOR UPDATE during validation.
+  IF actual_kind IS NULL THEN
+    RAISE EXCEPTION 'Referenced system node does not exist';
+  END IF;
+
+  IF actual_kind <> TG_ARGV[0] THEN
+    RAISE EXCEPTION 'Invalid system node kind: expected %, got %', TG_ARGV[0], actual_kind;
+  END IF;
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+
+CREATE TRIGGER trg_check_capability_details_kind
+BEFORE INSERT OR UPDATE OF system_node_id
+ON capability_details
+FOR EACH ROW
+EXECUTE FUNCTION check_system_node_details_kind('capability');
+
+The FOR UPDATE lock serializes validation against concurrent
+operations on the referenced system_node.
+
+Combined with the immutable system_node.kind constraint,
+the node kind cannot subsequently become invalid.
 */
 
 
@@ -170,7 +206,7 @@ row with SELECT ... FOR UPDATE during validation.
 // =====================================================
 
 Table service_component_nature {
-  value varchar(50) [pk]
+  value text [pk]
   description text
 }
 
@@ -193,8 +229,6 @@ records service_component_nature(value, description) {
   'reverse_proxy', 'Forwarding client requests to backend services'
   'identity_provider', 'Authentication and identity management service'
   'monitoring_agent', 'Collecting technical metrics, logs or traces'
-
-  'other', 'Other types of service components'
 }
 
 
@@ -204,7 +238,7 @@ records service_component_nature(value, description) {
 
 Table service_component_details {
   system_node_id int [pk, ref: - system_node.id]
-  nature varchar(50) [not null, ref: > service_component_nature.value]
+  nature text [not null, ref: > service_component_nature.value]
   business_owner_organization_id int [ref: > organization.id, note: 'Organization sponsoring the component']
   technical_owner_organization_id int [ref: > organization.id, note: 'Organization operating the component']
 
@@ -220,14 +254,11 @@ POSTGRESQL INTEGRITY CONSTRAINT:
 A service_component_details record can only reference
 a system_node whose kind = 'service_component'.
 
-Implementation:
-Use a trigger on INSERT/UPDATE of service_component_details.
-
-Also prevent changing system_node.kind if an existing
-service_component_details record would become invalid.
-
-For concurrency safety, lock the referenced system_node
-row with SELECT ... FOR UPDATE during validation.
+CREATE TRIGGER trg_check_service_component_details_kind
+BEFORE INSERT OR UPDATE OF system_node_id
+ON service_component_details
+FOR EACH ROW
+EXECUTE FUNCTION check_system_node_details_kind('service_component');
 */
 
 
@@ -236,7 +267,7 @@ row with SELECT ... FOR UPDATE during validation.
 // =====================================================
 
 Table healthiness_status {
-  value varchar(50) [pk]
+  value text [pk]
   description text
 }
 
@@ -254,7 +285,7 @@ records healthiness_status(value, description) {
 Table healthiness_event {
   id int [pk, increment]
   system_node_id int [not null, ref: > system_node.id]
-  status varchar(50) [not null, ref: > healthiness_status.value]
+  status text [not null, ref: > healthiness_status.value]
   is_mocked boolean [not null, default: false]
   start_datetime timestamptz [not null, note: 'UTC']
   end_datetime timestamptz [note: 'UTC; NULL means ongoing']
@@ -316,6 +347,9 @@ SET TIME ZONE 'UTC';
 
 timestamptz stores an absolute instant, not the original timezone.
 Use UTC for application input and session settings.
+
+Healthiness events can be updated or deleted, provided that
+the resulting event intervals remain valid.
 */
 
 
@@ -324,7 +358,7 @@ Use UTC for application input and session settings.
 // =====================================================
 
 Table lifecycle_status {
-  value varchar(50) [pk]
+  value text [pk]
   sort_order int [not null, unique]
   description text
 }
@@ -344,64 +378,80 @@ records lifecycle_status(value, sort_order, description) {
 Table lifecycle_event {
   id int [pk, increment]
   system_node_id int [not null, ref: > system_node.id]
-  status varchar(50) [not null, ref: > lifecycle_status.value]
-  datetime timestamptz [not null, note: 'UTC']
+  status text [not null, ref: > lifecycle_status.value]
+  date date [not null, note: 'Calendar date, without timezone']
 
   indexes {
     system_node_id
-    (system_node_id, datetime)
+    (system_node_id, date) [unique]
     (system_node_id, status) [unique]
   }
 }
 
 /*
-POSTGRESQL TEMPORAL INTEGRITY CONSTRAINT:
+POSTGRESQL TEMPORAL INTEGRITY CONSTRAINTS:
 
 Lifecycle events must follow strictly increasing sort_order
-and strictly increasing datetime.
+and strictly increasing date for each system node.
 
 Rules:
 - A lifecycle status can only occur once per system node.
-- A new event must have a higher sort_order than the previous event.
-- Its datetime must be strictly later than the previous event.
+- An event date must be strictly later than the previous event.
+- A lifecycle status must have a higher sort_order than the
+  previous event.
 - Intermediate statuses may be skipped.
-- Lifecycle events are immutable.
+- Events can be deleted.
+- Events cannot be updated.
+- New events can only be inserted if the resulting lifecycle
+  history remains valid.
+
+Example of a valid lifecycle history:
+
+  planned    | 2026-01-01
+  active     | 2026-03-01
+  deprecated | 2026-06-01
+  sunset     | 2026-09-01
+
+Deleting an event is allowed, provided that the remaining
+history stays valid.
 
 Implementation:
 
-CREATE FUNCTION check_lifecycle_event_order()
+1. Validate new events before insertion.
+
+CREATE FUNCTION check_lifecycle_event_insert()
 RETURNS trigger AS $$
 DECLARE
   new_order int;
   last_order int;
-  last_datetime timestamptz;
+  last_date date;
 BEGIN
-  IF TG_OP = 'UPDATE' THEN
-    RAISE EXCEPTION
-      'Lifecycle events are immutable';
-  END IF;
+  -- Serialize concurrent event insertions
+  -- for the same system node.
+  PERFORM pg_advisory_xact_lock(1001, NEW.system_node_id);
 
-  PERFORM pg_advisory_xact_lock(NEW.system_node_id);
-
-  SELECT sort_order INTO new_order
+  SELECT sort_order
+  INTO new_order
   FROM lifecycle_status
   WHERE value = NEW.status;
 
-  SELECT s.sort_order, e.datetime
-  INTO last_order, last_datetime
+  SELECT s.sort_order, e.date
+  INTO last_order, last_date
   FROM lifecycle_event e
   JOIN lifecycle_status s ON s.value = e.status
   WHERE e.system_node_id = NEW.system_node_id
-  ORDER BY e.datetime DESC, e.id DESC
+  ORDER BY e.date DESC
   LIMIT 1;
 
   IF last_order IS NOT NULL THEN
-    IF new_order <= last_order THEN
-      RAISE EXCEPTION 'Lifecycle status must progress monotonically';
+    IF NEW.date <= last_date THEN
+      RAISE EXCEPTION
+        'Lifecycle event date must be later than previous event';
     END IF;
 
-    IF NEW.datetime <= last_datetime THEN
-      RAISE EXCEPTION 'Lifecycle datetime must be later than previous event';
+    IF new_order <= last_order THEN
+      RAISE EXCEPTION
+        'Lifecycle status must progress monotonically';
     END IF;
   END IF;
 
@@ -409,17 +459,54 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TRIGGER trg_check_lifecycle_event_order
-BEFORE INSERT OR UPDATE
-ON lifecycle_event
+CREATE TRIGGER trg_check_lifecycle_event_insert
+BEFORE INSERT ON lifecycle_event
 FOR EACH ROW
-EXECUTE FUNCTION check_lifecycle_event_order();
+EXECUTE FUNCTION check_lifecycle_event_insert();
 
 
-Also prevent DELETE through permissions or a dedicated trigger.
+2. Prevent updates.
 
-Reference sort_order changes must be controlled,
-as they can invalidate existing lifecycle histories.
+CREATE FUNCTION prevent_lifecycle_event_update()
+RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION
+    'Lifecycle events cannot be updated. Delete and recreate instead.';
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_prevent_lifecycle_event_update
+BEFORE UPDATE ON lifecycle_event
+FOR EACH ROW
+EXECUTE FUNCTION prevent_lifecycle_event_update();
+
+
+3. Deletions are allowed and do not require a trigger.
+
+4. The following unique constraints are also required:
+
+ALTER TABLE lifecycle_event
+ADD CONSTRAINT uq_lifecycle_event_node_date
+UNIQUE (system_node_id, date);
+
+ALTER TABLE lifecycle_event
+ADD CONSTRAINT uq_lifecycle_event_node_status
+UNIQUE (system_node_id, status);
+
+
+5. Reference data integrity:
+
+The sort_order values in lifecycle_status must not be modified
+without a controlled migration, as changing them may invalidate
+existing lifecycle histories.
+
+6. Concurrency:
+
+The advisory transaction lock serializes insertions for the
+same system node, preventing concurrent transactions from
+inserting conflicting lifecycle events.
+
+All lifecycle event insertions must go through this trigger.
 */
 
 
@@ -429,8 +516,8 @@ as they can invalidate existing lifecycle histories.
 
 Table label {
   id int [pk, increment]
-  name varchar(255) [not null]
-  category varchar(100) [not null]
+  name text [not null]
+  category text [not null]
 
   indexes {
     (name, category) [unique]
@@ -459,7 +546,7 @@ Table system_node_label {
 
 Table vendor {
   id int [pk, increment]
-  name varchar(255) [not null, unique]
+  name text [not null, unique]
 }
 
 
@@ -468,7 +555,7 @@ Table vendor {
 // =====================================================
 
 Table technology_type {
-  value varchar(50) [pk]
+  value text [pk]
   description text
 }
 
@@ -492,8 +579,6 @@ records technology_type(value, description) {
   'storage', 'Data storage technology'
   'networking', 'Networking technology and infrastructure'
   'development_tool', 'Software development and delivery tool'
-
-  'other', 'Other technology types'
 }
 
 
@@ -503,11 +588,9 @@ records technology_type(value, description) {
 
 Table technology {
   id int [pk, increment]
-  name varchar(255) [not null]
-  type varchar(50) [not null, ref: > technology_type.value]
-  version varchar(100)
-  end_of_life_date date
-  support_status varchar(100) [note: 'e.g. full support, security only, unsupported']
+  name text [not null]
+  type text [not null, ref: > technology_type.value]
+  version text
   vendor_id int [ref: > vendor.id]
 
   indexes {
@@ -518,11 +601,175 @@ Table technology {
 
 
 // =====================================================
-// SYSTEM NODE <-> TECHNOLOGY
+// TECHNOLOGY SUPPORT STATUS
 // =====================================================
 
-Table system_node_technology {
-  system_node_id int [not null, ref: > system_node.id]
+Table technology_support_status {
+  value text [pk]
+  sort_order int [not null, unique]
+  description text
+}
+
+records technology_support_status(value, sort_order, description) {
+  'full_support', 10, 'Full product support, including fixes and updates'
+  'extended_support', 20, 'Extended support with limited maintenance'
+  'security_only', 30, 'Security fixes only'
+  'unsupported', 40, 'No longer supported by the vendor'
+}
+
+
+// =====================================================
+// TECHNOLOGY SUPPORT EVENT
+// =====================================================
+
+Table technology_support_event {
+  id int [pk, increment]
+  technology_id int [not null, ref: > technology.id]
+  status text [not null, ref: > technology_support_status.value]
+  date date [not null, note: 'Calendar date, without timezone']
+
+  indexes {
+    technology_id
+    (technology_id, date) [unique]
+    (technology_id, status) [unique]
+  }
+}
+
+/*
+POSTGRESQL TEMPORAL INTEGRITY CONSTRAINTS:
+
+Technology support events must follow strictly increasing
+sort_order and strictly increasing date for each technology.
+
+Rules:
+- A support status can only occur once per technology.
+- An event date must be strictly later than the previous event.
+- A support status must have a higher sort_order than the
+  previous event.
+- Intermediate statuses may be skipped.
+- Events can be deleted.
+- Events cannot be updated.
+- New events can only be inserted if the resulting support
+  history remains valid.
+
+Example of a valid support history:
+
+  full_support     | 2026-01-01
+  extended_support | 2026-06-01
+  security_only    | 2027-01-01
+  unsupported      | 2028-01-01
+
+Deleting an event is allowed, provided that the remaining
+history stays valid.
+
+Implementation:
+
+1. Validate new events before insertion.
+
+CREATE FUNCTION check_technology_support_event_insert()
+RETURNS trigger AS $$
+DECLARE
+  new_order int;
+  last_order int;
+  last_date date;
+BEGIN
+  -- Serialize concurrent event insertions
+  -- for the same technology.
+  PERFORM pg_advisory_xact_lock(1002, NEW.technology_id);
+
+  SELECT sort_order
+  INTO new_order
+  FROM technology_support_status
+  WHERE value = NEW.status;
+
+  SELECT s.sort_order, e.date
+  INTO last_order, last_date
+  FROM technology_support_event e
+  JOIN technology_support_status s ON s.value = e.status
+  WHERE e.technology_id = NEW.technology_id
+  ORDER BY e.date DESC
+  LIMIT 1;
+
+  IF last_order IS NOT NULL THEN
+    IF NEW.date <= last_date THEN
+      RAISE EXCEPTION
+        'Technology support event date must be later than previous event';
+    END IF;
+
+    IF new_order <= last_order THEN
+      RAISE EXCEPTION
+        'Technology support status must progress monotonically';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_check_technology_support_event_insert
+BEFORE INSERT ON technology_support_event
+FOR EACH ROW
+EXECUTE FUNCTION check_technology_support_event_insert();
+
+
+2. Prevent updates.
+
+CREATE FUNCTION prevent_technology_support_event_update()
+RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION
+    'Technology support events cannot be updated. Delete and recreate instead.';
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_prevent_technology_support_event_update
+BEFORE UPDATE ON technology_support_event
+FOR EACH ROW
+EXECUTE FUNCTION prevent_technology_support_event_update();
+
+
+3. Deletions are allowed and do not require a trigger.
+
+4. The following unique constraints are also required:
+
+ALTER TABLE technology_support_event
+ADD CONSTRAINT uq_technology_support_event_technology_date
+UNIQUE (technology_id, date);
+
+ALTER TABLE technology_support_event
+ADD CONSTRAINT uq_technology_support_event_technology_status
+UNIQUE (technology_id, status);
+
+
+5. Reference data integrity:
+
+The sort_order values in technology_support_status must not
+be modified without a controlled migration, as changing them
+may invalidate existing support histories.
+
+6. Concurrency:
+
+The advisory transaction lock serializes insertions for the
+same technology, preventing concurrent transactions from
+inserting conflicting support events.
+
+All technology support event insertions must go through this trigger.
+
+7. End of support:
+
+The date of the 'unsupported' event represents the technology's
+end-of-support date.
+
+If no support event exists, the support status is unknown.
+*/
+
+
+// =====================================================
+// SERVICE COMPONENT <-> TECHNOLOGY
+// =====================================================
+
+Table service_component_technology {
+  system_node_id int [not null, ref: > service_component_details.system_node_id]
   technology_id int [not null, ref: > technology.id]
 
   indexes {
@@ -531,13 +778,20 @@ Table system_node_technology {
   }
 }
 
+/*
+INTEGRITY:
+
+Referencing service_component_details.system_node_id instead of system_node.id
+guarantees that only service components can be associated with technologies.
+*/
+
 
 // =====================================================
 // DEPENDENCY NATURE
 // =====================================================
 
 Table dependency_nature {
-  value varchar(50) [pk]
+  value text [pk]
   description text
 }
 
@@ -553,7 +807,7 @@ records dependency_nature(value, description) {
 // =====================================================
 
 Table dependency_protocol {
-  value varchar(50) [pk]
+  value text [pk]
   description text
 }
 
@@ -588,8 +842,8 @@ Table dependency {
   id int [pk, increment]
   node_id int [not null, ref: > system_node.id, note: 'Dependent node']
   enabling_node_id int [not null, ref: > system_node.id, note: 'Node providing the dependency']
-  nature varchar(50) [not null, ref: > dependency_nature.value]
-  protocol varchar(50) [ref: > dependency_protocol.value]
+  nature text [not null, ref: > dependency_nature.value]
+  protocol text [ref: > dependency_protocol.value]
 
   indexes {
     node_id
