@@ -1,0 +1,624 @@
+// =====================================================
+// ORGANIZATION
+// =====================================================
+
+Table organization {
+  id int [pk, increment]
+  name varchar(255) [not null]
+  level varchar(50) [not null, note: 'squad, tribe, business line, global business unit, company']
+  parent_id int [ref: > organization.id]
+
+  indexes {
+    parent_id
+  }
+}
+
+
+// =====================================================
+// SYSTEM NODE KIND
+// =====================================================
+
+Table system_node_kind {
+  value varchar(50) [pk]
+  sort_order int [not null, unique]
+  description text
+}
+
+records system_node_kind(value, sort_order, description) {
+  'capability', 10, 'Business or technical capability'
+  'capability_group', 20, 'Group of capabilities'
+  'service_component', 30, 'Business or technical service component'
+  'service_component_group', 40, 'Group of service components'
+}
+
+
+// =====================================================
+// SYSTEM NODE
+// =====================================================
+
+Table system_node {
+  id int [pk, increment]
+  kind varchar(50) [not null, ref: > system_node_kind.value]
+  name varchar(255) [not null]
+  purpose text [note: 'The reason why this system node exists']
+  parent_id int [ref: > system_node.id]
+
+  indexes {
+    parent_id
+    kind
+  }
+}
+
+/*
+POSTGRESQL INTEGRITY CONSTRAINT:
+Child kind must have a lower sort_order than parent kind.
+
+Hierarchy:
+  capability < capability_group
+             < service_component
+             < service_component_group
+
+Implementation:
+
+CREATE FUNCTION check_system_node_hierarchy()
+RETURNS trigger AS $$
+DECLARE
+  child_order int;
+  parent_order int;
+BEGIN
+  IF NEW.parent_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  IF NEW.parent_id = NEW.id THEN
+    RAISE EXCEPTION 'A system node cannot be its own parent';
+  END IF;
+
+  SELECT sort_order INTO child_order
+  FROM system_node_kind
+  WHERE value = NEW.kind;
+
+  SELECT k.sort_order INTO parent_order
+  FROM system_node p
+  JOIN system_node_kind k ON k.value = p.kind
+  WHERE p.id = NEW.parent_id;
+
+  IF parent_order IS NULL THEN
+    RAISE EXCEPTION 'Parent system node does not exist';
+  END IF;
+
+  IF child_order >= parent_order THEN
+    RAISE EXCEPTION 'Child kind must have a lower rank than parent kind';
+  END IF;
+
+  -- Prevent changing a node kind if its children
+  -- would become invalid.
+  IF EXISTS (
+    SELECT 1
+    FROM system_node child
+    JOIN system_node_kind ck ON ck.value = child.kind
+    WHERE child.parent_id = NEW.id
+      AND ck.sort_order >= child_order
+  ) THEN
+    RAISE EXCEPTION
+      'Changing node kind would invalidate its children';
+  END IF;
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_check_system_node_hierarchy
+BEFORE INSERT OR UPDATE OF kind, parent_id
+ON system_node
+FOR EACH ROW
+EXECUTE FUNCTION check_system_node_hierarchy();
+
+NOTE:
+The strict rank constraint mathematically prevents hierarchy cycles,
+provided all parent-child relationships satisfy the constraint.
+
+Reference sort_order changes must be controlled through migrations,
+as they can invalidate existing hierarchies.
+*/
+
+
+// =====================================================
+// CAPABILITY NATURE
+// =====================================================
+
+Table capability_nature {
+  value varchar(50) [pk]
+  description text
+}
+
+records capability_nature(value, description) {
+  'feature', 'Business or technical feature'
+  'data_proxy_asset', 'Asset providing access to or representing data'
+  'data_asset', 'Managed and governed data asset'
+}
+
+
+// =====================================================
+// CAPABILITY DETAILS
+// =====================================================
+
+Table capability_details {
+  system_node_id int [pk, ref: - system_node.id]
+  nature varchar(50) [not null, ref: > capability_nature.value]
+}
+
+/*
+POSTGRESQL INTEGRITY CONSTRAINT:
+
+A capability_details record can only reference a system_node
+whose kind = 'capability'.
+
+Implementation:
+Use a trigger on INSERT/UPDATE of capability_details.
+
+Also prevent changing system_node.kind if an existing
+capability_details record would become invalid.
+
+For concurrency safety, lock the referenced system_node
+row with SELECT ... FOR UPDATE during validation.
+*/
+
+
+// =====================================================
+// SERVICE COMPONENT NATURE
+// =====================================================
+
+Table service_component_nature {
+  value varchar(50) [pk]
+  description text
+}
+
+records service_component_nature(value, description) {
+  'frontend', 'User-facing application interface'
+  'backend', 'Server-side application logic'
+  'business_microservice', 'Microservice implementing business capabilities'
+  'technical_microservice', 'Microservice providing technical or cross-cutting services'
+  'database', 'Structured data persistence engine'
+  'file_storage', 'File and object storage service'
+  'firewall', 'Network traffic filtering and security enforcement'
+  'api_gateway', 'API entry point, routing and policy enforcement'
+  'web_server', 'HTTP server delivering web content and handling HTTP requests'
+  'application_server', 'Runtime environment executing application business logic'
+  'message_broker', 'Messaging infrastructure enabling asynchronous communication'
+  'scheduler', 'Scheduling and triggering automated tasks'
+  'batch_processor', 'Executing bulk or scheduled data processing'
+  'cache', 'Temporary high-speed data storage'
+  'load_balancer', 'Distributing incoming traffic across multiple instances'
+  'reverse_proxy', 'Forwarding client requests to backend services'
+  'identity_provider', 'Authentication and identity management service'
+  'monitoring_agent', 'Collecting technical metrics, logs or traces'
+
+  'other', 'Other types of service components'
+}
+
+
+// =====================================================
+// SERVICE COMPONENT DETAILS
+// =====================================================
+
+Table service_component_details {
+  system_node_id int [pk, ref: - system_node.id]
+  nature varchar(50) [not null, ref: > service_component_nature.value]
+  business_owner_organization_id int [ref: > organization.id, note: 'Organization sponsoring the component']
+  technical_owner_organization_id int [ref: > organization.id, note: 'Organization operating the component']
+
+  indexes {
+    business_owner_organization_id
+    technical_owner_organization_id
+  }
+}
+
+/*
+POSTGRESQL INTEGRITY CONSTRAINT:
+
+A service_component_details record can only reference
+a system_node whose kind = 'service_component'.
+
+Implementation:
+Use a trigger on INSERT/UPDATE of service_component_details.
+
+Also prevent changing system_node.kind if an existing
+service_component_details record would become invalid.
+
+For concurrency safety, lock the referenced system_node
+row with SELECT ... FOR UPDATE during validation.
+*/
+
+
+// =====================================================
+// HEALTHINESS STATUS
+// =====================================================
+
+Table healthiness_status {
+  value varchar(50) [pk]
+  description text
+}
+
+records healthiness_status(value, description) {
+  'healthy', 'Operating normally'
+  'degraded', 'Operating with reduced capabilities or performance'
+  'unhealthy', 'Not operating as expected'
+}
+
+
+// =====================================================
+// HEALTHINESS EVENT
+// =====================================================
+
+Table healthiness_event {
+  id int [pk, increment]
+  system_node_id int [not null, ref: > system_node.id]
+  status varchar(50) [not null, ref: > healthiness_status.value]
+  is_mocked boolean [not null, default: false]
+  start_datetime timestamptz [not null, note: 'UTC']
+  end_datetime timestamptz [note: 'UTC; NULL means ongoing']
+
+  indexes {
+    system_node_id
+    (system_node_id, start_datetime)
+  }
+}
+
+/*
+POSTGRESQL TEMPORAL INTEGRITY CONSTRAINTS:
+
+1. End datetime must be strictly greater than start datetime.
+
+ALTER TABLE healthiness_event
+ADD CONSTRAINT chk_healthiness_event_dates
+CHECK (
+  end_datetime IS NULL
+  OR end_datetime > start_datetime
+);
+
+
+2. Events for the same system node must never overlap.
+
+An event is represented by a half-open interval:
+[start_datetime, end_datetime)
+
+NULL end_datetime means an unbounded upper interval.
+
+Requires the btree_gist extension:
+
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+
+ALTER TABLE healthiness_event
+ADD CONSTRAINT excl_healthiness_event_overlap
+EXCLUDE USING gist (
+  system_node_id WITH =,
+  tstzrange(
+    start_datetime,
+    end_datetime,
+    '[)'
+  ) WITH &&
+);
+
+
+3. Absence of a healthiness event means unknown healthiness.
+
+There is intentionally no 'unknown' status.
+
+4. An ongoing event has end_datetime IS NULL.
+
+The exclusion constraint prevents multiple ongoing events
+for the same system node and any overlap with historical events.
+
+5. UTC handling:
+
+SET TIME ZONE 'UTC';
+
+timestamptz stores an absolute instant, not the original timezone.
+Use UTC for application input and session settings.
+*/
+
+
+// =====================================================
+// LIFECYCLE STATUS
+// =====================================================
+
+Table lifecycle_status {
+  value varchar(50) [pk]
+  sort_order int [not null, unique]
+  description text
+}
+
+records lifecycle_status(value, sort_order, description) {
+  'planned', 10, 'Planned but not yet active'
+  'active', 20, 'Currently active'
+  'deprecated', 30, 'Still available but no longer recommended'
+  'sunset', 40, 'Retired or no longer available'
+}
+
+
+// =====================================================
+// LIFECYCLE EVENT
+// =====================================================
+
+Table lifecycle_event {
+  id int [pk, increment]
+  system_node_id int [not null, ref: > system_node.id]
+  status varchar(50) [not null, ref: > lifecycle_status.value]
+  datetime timestamptz [not null, note: 'UTC']
+
+  indexes {
+    system_node_id
+    (system_node_id, datetime)
+    (system_node_id, status) [unique]
+  }
+}
+
+/*
+POSTGRESQL TEMPORAL INTEGRITY CONSTRAINT:
+
+Lifecycle events must follow strictly increasing sort_order
+and strictly increasing datetime.
+
+Rules:
+- A lifecycle status can only occur once per system node.
+- A new event must have a higher sort_order than the previous event.
+- Its datetime must be strictly later than the previous event.
+- Intermediate statuses may be skipped.
+- Lifecycle events are immutable.
+
+Implementation:
+
+CREATE FUNCTION check_lifecycle_event_order()
+RETURNS trigger AS $$
+DECLARE
+  new_order int;
+  last_order int;
+  last_datetime timestamptz;
+BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    RAISE EXCEPTION
+      'Lifecycle events are immutable';
+  END IF;
+
+  PERFORM pg_advisory_xact_lock(NEW.system_node_id);
+
+  SELECT sort_order INTO new_order
+  FROM lifecycle_status
+  WHERE value = NEW.status;
+
+  SELECT s.sort_order, e.datetime
+  INTO last_order, last_datetime
+  FROM lifecycle_event e
+  JOIN lifecycle_status s ON s.value = e.status
+  WHERE e.system_node_id = NEW.system_node_id
+  ORDER BY e.datetime DESC, e.id DESC
+  LIMIT 1;
+
+  IF last_order IS NOT NULL THEN
+    IF new_order <= last_order THEN
+      RAISE EXCEPTION 'Lifecycle status must progress monotonically';
+    END IF;
+
+    IF NEW.datetime <= last_datetime THEN
+      RAISE EXCEPTION 'Lifecycle datetime must be later than previous event';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_check_lifecycle_event_order
+BEFORE INSERT OR UPDATE
+ON lifecycle_event
+FOR EACH ROW
+EXECUTE FUNCTION check_lifecycle_event_order();
+
+
+Also prevent DELETE through permissions or a dedicated trigger.
+
+Reference sort_order changes must be controlled,
+as they can invalidate existing lifecycle histories.
+*/
+
+
+// =====================================================
+// LABEL
+// =====================================================
+
+Table label {
+  id int [pk, increment]
+  name varchar(255) [not null]
+  category varchar(100) [not null]
+
+  indexes {
+    (name, category) [unique]
+  }
+}
+
+
+// =====================================================
+// SYSTEM NODE <-> LABEL
+// =====================================================
+
+Table system_node_label {
+  system_node_id int [not null, ref: > system_node.id]
+  label_id int [not null, ref: > label.id]
+
+  indexes {
+    (system_node_id, label_id) [pk]
+    label_id
+  }
+}
+
+
+// =====================================================
+// VENDOR
+// =====================================================
+
+Table vendor {
+  id int [pk, increment]
+  name varchar(255) [not null, unique]
+}
+
+
+// =====================================================
+// TECHNOLOGY TYPE
+// =====================================================
+
+Table technology_type {
+  value varchar(50) [pk]
+  description text
+}
+
+records technology_type(value, description) {
+  'operating_system', 'Operating system managing hardware and software resources'
+  'database_management_system', 'Software managing databases'
+  'programming_language', 'Language used to develop software'
+  'framework', 'Reusable software development framework'
+  'runtime', 'Environment executing application code'
+  'middleware', 'Software connecting applications or infrastructure components'
+  'messaging_platform', 'Platform supporting message exchange'
+  'api_management', 'Platform managing API exposure and consumption'
+  'web_server', 'Software handling HTTP requests and web content delivery'
+  'application_server', 'Software executing application workloads'
+  'cloud_platform', 'Cloud infrastructure and platform services'
+  'container_platform', 'Platform running and managing containers'
+  'orchestration_platform', 'Platform orchestrating workloads and services'
+  'identity_access_management', 'Identity and access management solution'
+  'monitoring_observability', 'Monitoring, logging and observability solution'
+  'security', 'Security software and platforms'
+  'storage', 'Data storage technology'
+  'networking', 'Networking technology and infrastructure'
+  'development_tool', 'Software development and delivery tool'
+
+  'other', 'Other technology types'
+}
+
+
+// =====================================================
+// TECHNOLOGY
+// =====================================================
+
+Table technology {
+  id int [pk, increment]
+  name varchar(255) [not null]
+  type varchar(50) [not null, ref: > technology_type.value]
+  version varchar(100)
+  end_of_life_date date
+  support_status varchar(100) [note: 'e.g. full support, security only, unsupported']
+  vendor_id int [ref: > vendor.id]
+
+  indexes {
+    vendor_id
+    (name, version, vendor_id)
+  }
+}
+
+
+// =====================================================
+// SYSTEM NODE <-> TECHNOLOGY
+// =====================================================
+
+Table system_node_technology {
+  system_node_id int [not null, ref: > system_node.id]
+  technology_id int [not null, ref: > technology.id]
+
+  indexes {
+    (system_node_id, technology_id) [pk]
+    technology_id
+  }
+}
+
+
+// =====================================================
+// DEPENDENCY NATURE
+// =====================================================
+
+Table dependency_nature {
+  value varchar(50) [pk]
+  description text
+}
+
+records dependency_nature(value, description) {
+  'sync', 'Synchronous interaction'
+  'async', 'Asynchronous interaction'
+  'batch', 'Scheduled or bulk processing interaction'
+}
+
+
+// =====================================================
+// DEPENDENCY PROTOCOL
+// =====================================================
+
+Table dependency_protocol {
+  value varchar(50) [pk]
+  description text
+}
+
+records dependency_protocol(value, description) {
+  'http', 'Hypertext Transfer Protocol'
+  'https', 'HTTP secured with TLS'
+  'soap', 'Simple Object Access Protocol'
+  'graphql', 'GraphQL API query protocol'
+  'grpc', 'High-performance remote procedure call framework'
+  'websocket', 'Full-duplex communication protocol over a persistent connection'
+  'jdbc', 'Java Database Connectivity'
+  'odbc', 'Open Database Connectivity'
+  'sql', 'Structured Query Language interface'
+  'amqp', 'Advanced Message Queuing Protocol'
+  'mqtt', 'Message Queuing Telemetry Transport'
+  'ftp', 'File Transfer Protocol'
+  'sftp', 'SSH File Transfer Protocol'
+  'smtp', 'Simple Mail Transfer Protocol'
+  'dns', 'Domain Name System protocol'
+  'tcp', 'Transmission Control Protocol'
+  'udp', 'User Datagram Protocol'
+
+  'sap_rfc', 'SAP Remote Function Call protocol for communication with SAP systems'
+}
+
+
+// =====================================================
+// DEPENDENCY
+// =====================================================
+
+Table dependency {
+  id int [pk, increment]
+  node_id int [not null, ref: > system_node.id, note: 'Dependent node']
+  enabling_node_id int [not null, ref: > system_node.id, note: 'Node providing the dependency']
+  nature varchar(50) [not null, ref: > dependency_nature.value]
+  protocol varchar(50) [ref: > dependency_protocol.value]
+
+  indexes {
+    node_id
+    enabling_node_id
+    (node_id, enabling_node_id)
+  }
+}
+
+/*
+POSTGRESQL INTEGRITY CONSTRAINT:
+
+A system node cannot depend on itself.
+
+ALTER TABLE dependency
+ADD CONSTRAINT chk_dependency_distinct_nodes
+CHECK (node_id <> enabling_node_id);
+*/
+
+
+// =====================================================
+// DEPENDENCY <-> LABEL
+// =====================================================
+
+Table dependency_label {
+  dependency_id int [not null, ref: > dependency.id]
+  label_id int [not null, ref: > label.id]
+
+  indexes {
+    (dependency_id, label_id) [pk]
+    label_id
+  }
+}
