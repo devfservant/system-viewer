@@ -1,23 +1,41 @@
-/*
-===============================================================================
-SYSTEMVIEWER — DATA MODEL
-===============================================================================
+// =====================================================
+// SYSTEMVIEWER — DATA MODEL
+// =====================================================
 
+/*
 DISCLAIMER
 
 This data model represents the initial MVP scope of SystemViewer.
-It prioritizes simplicity and consistency while providing a foundation
-for future functional and architectural evolutions.
+
+MODELING DECISIONS
+
+1. Capability implementation:
+   A capability is implemented by exactly one service component.
+   This is an intentional modeling decision.
+   A capability can nevertheless have dependencies towards multiple system nodes through the dependency model.
+
+2. Organization responsibilities:
+   Only two responsibility types are modeled for service components:
+   business owner and technical owner.
+   This is an intentional simplification. Additional responsibility types are deliberately not introduced at this stage.
+
+3. Dependency duplicates:
+   Multiple dependencies between the same pair of system nodes are allowed.
+   This is intentional: two nodes may have several distinct interactions,
+   even when they share the same source and target.
+
+4. Deployment:
+   A service component represents its logical architectural identity.
+   A deployment represents a deployed occurrence of that component.
+   Healthiness events are associated with deployments rather than directly with logical service components.
 
 POST-MVP ROADMAP
-
 - Collaborative editing, change history and undo/redo
-- Logical components and deployed instances separation (today, only Production is represented)
+- Multiple deployments and deployment instances
 - Multi-environment and multi-tenant support
 - Infrastructure data
-
-===============================================================================
 */
+
 
 // =====================================================
 // ORGANIZATION
@@ -33,6 +51,22 @@ Table organization {
     parent_id
   }
 }
+
+/*
+POSTGRESQL INTEGRITY CONSTRAINT:
+
+Organization names must be unique within the same parent organization.
+Root organizations must also have unique names.
+
+CREATE UNIQUE INDEX uq_organization_parent_name
+ON organization (
+  COALESCE(parent_id, 0),
+  name
+);
+
+The value 0 is reserved for representing root organizations
+in this expression and must never be used as an organization ID.
+*/
 
 
 // =====================================================
@@ -62,7 +96,7 @@ Table system_node {
   kind text [not null, ref: > system_node_kind.value]
   name text [not null]
   purpose text [note: 'The reason why this system node exists']
-  parent_id int [ref: > system_node.id, note: 'e.g.: a capability is exposed by a service component']
+  parent_id int [ref: > system_node.id]
 
   indexes {
     parent_id
@@ -282,6 +316,40 @@ EXECUTE FUNCTION check_system_node_details_kind('service_component');
 
 
 // =====================================================
+// DEPLOYMENT
+// =====================================================
+
+Table deployment {
+  id int [pk, increment]
+  service_component_id int [not null, ref: > service_component_details.system_node_id]
+  name text [not null, note: 'Deployment name, e.g. Production']
+
+  indexes {
+    (service_component_id, name) [unique]
+  }
+}
+
+/*
+MODELING DECISION:
+
+A service component represents its logical architectural identity.
+
+A deployment represents a deployed occurrence of that component.
+
+A service component can have multiple deployments.
+
+For the initial MVP, Production is the only represented deployment.
+
+The model can later be extended to support multiple environments,
+regions, clusters and deployment instances.
+
+The service_component_id references service_component_details
+rather than system_node directly, ensuring that only service
+components can have deployments.
+*/
+
+
+// =====================================================
 // HEALTHINESS STATUS
 // =====================================================
 
@@ -298,20 +366,37 @@ records healthiness_status(value, description) {
 
 
 // =====================================================
+// HEALTH EVENT SOURCE
+// =====================================================
+
+Table health_event_source {
+  value text [pk]
+  description text
+}
+
+records health_event_source(value, description) {
+  'azure_application_insights', 'Azure Application Insights'
+  'prometheus', 'Prometheus'
+  'mock_data', 'Mock data'
+}
+
+
+// =====================================================
 // HEALTHINESS EVENT
 // =====================================================
 
 Table healthiness_event {
   id int [pk, increment]
-  system_node_id int [not null, ref: > system_node.id]
+  deployment_id int [not null, ref: > deployment.id]
   status text [not null, ref: > healthiness_status.value]
-  is_mocked boolean [not null, default: false]
+  source text [not null, ref: > health_event_source.value]
   start_datetime timestamptz [not null, note: 'UTC']
   end_datetime timestamptz [note: 'UTC; NULL means ongoing']
 
   indexes {
-    system_node_id
-    (system_node_id, start_datetime)
+    deployment_id
+    source
+    (deployment_id, start_datetime)
   }
 }
 
@@ -328,7 +413,7 @@ CHECK (
 );
 
 
-2. Events for the same system node must never overlap.
+2. Events for the same deployment must never overlap.
 
 An event is represented by a half-open interval:
 [start_datetime, end_datetime)
@@ -342,7 +427,7 @@ CREATE EXTENSION IF NOT EXISTS btree_gist;
 ALTER TABLE healthiness_event
 ADD CONSTRAINT excl_healthiness_event_overlap
 EXCLUDE USING gist (
-  system_node_id WITH =,
+  deployment_id WITH =,
   tstzrange(
     start_datetime,
     end_datetime,
@@ -355,10 +440,12 @@ EXCLUDE USING gist (
 
 There is intentionally no 'unknown' status.
 
+
 4. An ongoing event has end_datetime IS NULL.
 
 The exclusion constraint prevents multiple ongoing events
-for the same system node and any overlap with historical events.
+for the same deployment and any overlap with historical events.
+
 
 5. UTC handling:
 
@@ -367,8 +454,16 @@ SET TIME ZONE 'UTC';
 timestamptz stores an absolute instant, not the original timezone.
 Use UTC for application input and session settings.
 
-Healthiness events can be updated or deleted, provided that
-the resulting event intervals remain valid.
+
+6. Healthiness event source:
+
+Every event must reference a known source.
+
+Mock data is represented through the 'mock_data' source.
+There is no dedicated is_mocked column.
+
+
+7. Healthiness events can be updated or deleted, provided that the resulting event intervals remain valid.
 */
 
 
@@ -607,7 +702,38 @@ Table technology_product {
   name text [not null]
   type text [not null, ref: > technology_type.value]
   vendor_id int [ref: > vendor.id]
+
+  indexes {
+    vendor_id
+    type
+  }
 }
+
+/*
+POSTGRESQL INTEGRITY CONSTRAINT:
+
+A technology product must be unique according to its name,
+technology type and vendor.
+
+Products without a vendor must also be unique.
+
+COALESCE handles NULL vendor_id values.
+
+CREATE UNIQUE INDEX uq_technology_product_identity
+ON technology_product (
+  name,
+  type,
+  COALESCE(vendor_id, 0)
+);
+
+The value 0 is reserved for representing products without
+a vendor in this expression and must never be used as a vendor ID.
+*/
+
+
+// =====================================================
+// TECHNOLOGY VERSION
+// =====================================================
 
 Table technology_version {
   id int [pk, increment]
@@ -710,6 +836,17 @@ Table dependency {
 }
 
 /*
+DISCLAIMER:
+
+Multiple dependencies between the same pair of system nodes are allowed.
+
+This is intentional because two nodes may have multiple distinct
+interactions, potentially using different protocols or natures.
+
+No unique constraint is applied to
+(dependent_node_id, provider_node_id).
+
+
 POSTGRESQL INTEGRITY CONSTRAINT:
 
 A system node cannot depend on itself.
