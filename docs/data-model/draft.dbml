@@ -1,3 +1,24 @@
+/*
+===============================================================================
+SYSTEMVIEWER — DATA MODEL
+===============================================================================
+
+DISCLAIMER
+
+This data model represents the initial MVP scope of SystemViewer.
+It prioritizes simplicity and consistency while providing a foundation
+for future functional and architectural evolutions.
+
+POST-MVP ROADMAP
+
+- Collaborative editing, change history and undo/redo
+- Logical components and deployed instances separation (today, only Production is represented)
+- Multi-environment and multi-tenant support
+- Infrastructure data
+
+===============================================================================
+*/
+
 // =====================================================
 // ORGANIZATION
 // =====================================================
@@ -41,7 +62,7 @@ Table system_node {
   kind text [not null, ref: > system_node_kind.value]
   name text [not null]
   purpose text [note: 'The reason why this system node exists']
-  parent_id int [ref: > system_node.id]
+  parent_id int [ref: > system_node.id, note: 'e.g.: a capability is exposed by a service component']
 
   indexes {
     parent_id
@@ -74,9 +95,7 @@ EXECUTE FUNCTION prevent_system_node_kind_change();
 2. Child kind must have a lower sort_order than parent kind.
 
 Hierarchy:
-  capability < capability_group
-             < service_component
-             < service_component_group
+  capability < capability_group < service_component < service_component_group
 
 CREATE FUNCTION check_system_node_hierarchy()
 RETURNS trigger AS $$
@@ -445,13 +464,11 @@ BEGIN
 
   IF last_order IS NOT NULL THEN
     IF NEW.date <= last_date THEN
-      RAISE EXCEPTION
-        'Lifecycle event date must be later than previous event';
+      RAISE EXCEPTION 'Lifecycle event date must be later than previous event';
     END IF;
 
     IF new_order <= last_order THEN
-      RAISE EXCEPTION
-        'Lifecycle status must progress monotonically';
+      RAISE EXCEPTION 'Lifecycle status must progress monotonically';
     END IF;
   END IF;
 
@@ -470,8 +487,7 @@ EXECUTE FUNCTION check_lifecycle_event_insert();
 CREATE FUNCTION prevent_lifecycle_event_update()
 RETURNS trigger AS $$
 BEGIN
-  RAISE EXCEPTION
-    'Lifecycle events cannot be updated. Delete and recreate instead.';
+  RAISE EXCEPTION 'Lifecycle events cannot be updated. Delete and recreate instead.';
 END;
 $$ LANGUAGE plpgsql;
 
