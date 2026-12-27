@@ -27,24 +27,44 @@ POST-MVP ROADMAP
 
 
 // =====================================================
+// ORGANIZATION LEVEL
+// =====================================================
+
+Table organization_level {
+  value text [pk]
+  sort_order int [not null, unique]
+  description text
+}
+
+records organization_level(value, sort_order, description) {
+  'squad', 10, 'Team or squad'
+  'tribe', 20, 'Group of squads'
+  'business_line', 30, 'Business line'
+  'global_business_unit', 40, 'Global business unit'
+  'company', 50, 'Company'
+}
+
+
+// =====================================================
 // ORGANIZATION
 // =====================================================
 
 Table organization {
   id int [pk, increment]
   name text [not null]
-  level text [not null, note: 'squad, tribe, business line, global business unit, company']
+  level text [not null, ref: > organization_level.value]
   parent_id int [ref: > organization.id]
 
   indexes {
     parent_id
+    level
   }
 }
 
 /*
-POSTGRESQL INTEGRITY CONSTRAINT:
+POSTGRESQL INTEGRITY CONSTRAINTS:
 
-Organization names must be unique within the same parent organization.
+1. Organization names must be unique within the same parent organization.
 Root organizations must also have unique names.
 
 CREATE UNIQUE INDEX uq_organization_parent_name
@@ -55,6 +75,79 @@ ON organization (
 
 The value 0 is reserved for representing root organizations
 in this expression and must never be used as an organization ID.
+
+
+2. Organization level is immutable after creation.
+
+CREATE FUNCTION prevent_organization_level_change()
+RETURNS trigger AS $$
+BEGIN
+  IF NEW.level IS DISTINCT FROM OLD.level THEN
+    RAISE EXCEPTION 'organization.level is immutable after creation';
+  END IF;
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_prevent_organization_level_change
+BEFORE UPDATE OF level ON organization
+FOR EACH ROW
+EXECUTE FUNCTION prevent_organization_level_change();
+
+
+3. Child organization level must have a lower sort_order
+than its parent organization level.
+
+CREATE FUNCTION check_organization_hierarchy()
+RETURNS trigger AS $$
+DECLARE
+  child_order int;
+  parent_order int;
+BEGIN
+  IF NEW.parent_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  IF NEW.parent_id = NEW.id THEN
+    RAISE EXCEPTION 'An organization cannot be its own parent';
+  END IF;
+
+  SELECT sort_order INTO child_order
+  FROM organization_level
+  WHERE value = NEW.level;
+
+  SELECT l.sort_order INTO parent_order
+  FROM organization p
+  JOIN organization_level l ON l.value = p.level
+  WHERE p.id = NEW.parent_id;
+
+  IF parent_order IS NULL THEN
+    RAISE EXCEPTION 'Parent organization does not exist';
+  END IF;
+
+  IF child_order >= parent_order THEN
+    RAISE EXCEPTION 'Child organization level must have a lower rank than parent organization level';
+  END IF;
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_check_organization_hierarchy
+BEFORE INSERT OR UPDATE OF parent_id, level
+ON organization
+FOR EACH ROW
+EXECUTE FUNCTION check_organization_hierarchy();
+
+
+NOTE:
+
+The strict sort_order constraint mathematically prevents both direct
+and indirect hierarchy cycles.
+
+Changes to organization_level.sort_order must be controlled through
+migrations, as they can invalidate existing hierarchies.
 */
 
 
@@ -813,6 +906,8 @@ Table dependency {
   id int [pk, increment]
   dependent_node_id int [not null, ref: > system_node.id, note: 'Dependent node']
   provider_node_id int [not null, ref: > system_node.id, note: 'Node providing the dependency']
+  name text [not null]
+  description text
   nature text [not null, ref: > dependency_nature.value]
   protocol text [ref: > dependency_protocol.value]
 
