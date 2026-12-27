@@ -10,8 +10,9 @@ This data model represents the initial MVP scope of SystemViewer.
 MODELING DECISIONS
 
 1. Capability implementation:
-   A capability *belongs* to a service component.
-   Its implementation is modeled through *dependencies* toward other system nodes (e.g.: capabilities from the same component, or others, or both).
+   A capability *belongs* to exactly one system node (generally a service component).
+   Its implementation is modeled through *dependencies* toward other system nodes (e.g.: capabilities from the same component, or others, or both)
+   in addition to the availability of the node to which it belongs.
    This is an intentional modeling decision.
 
 2. Dependency duplicates:
@@ -69,9 +70,9 @@ Root organizations must also have unique names.
 
 CREATE UNIQUE INDEX uq_organization_parent_name
 ON organization (
-  COALESCE(parent_id, 0),
-  name
-);
+  name,
+  parent_id
+) NULLS NOT DISTINCT;
 
 The value 0 is reserved for representing root organizations
 in this expression and must never be used as an organization ID.
@@ -804,8 +805,8 @@ CREATE UNIQUE INDEX uq_technology_product_identity
 ON technology_product (
   name,
   type,
-  COALESCE(vendor_id, 0)
-);
+  vendor_id
+) NULLS NOT DISTINCT;
 
 The value 0 is reserved for representing products without
 a vendor in this expression and must never be used as a vendor ID.
@@ -827,6 +828,19 @@ Table technology_version {
     (technology_product_id, version) [unique]
   }
 }
+
+/*
+POSTGRESQL INTEGRITY CONSTRAINT:
+
+-- Ensure technology version dates are consistent
+ALTER TABLE technology_version
+ADD CONSTRAINT chk_technology_version_dates
+CHECK (
+    release_date IS NULL
+    OR end_of_support_date IS NULL
+    OR end_of_support_date >= release_date
+);
+*/
 
 
 // =====================================================
