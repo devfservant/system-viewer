@@ -1,0 +1,30 @@
+Bonjour,
+
+## Contexte
+
+Je travaille sur ce projet : https://github.com/devfservant/system-viewer
+
+Ce projet doit me permettre de m'autoformer sur les pratiques d'IA génératives.
+Il doit également me servir dans ma vie professionnelle (je suis architecte solutions).
+Le README n'est pas à jour et devra être splitté en plusieurs fichiers (voir docs/architecture/draft)
+
+Avant tout implémentation, je cherche à peaufiner :
+- l'architecture
+- le modèle de données
+- la structuration du projet
+- les instructions/guidelines pour les agents
+
+## Task
+
+Tu es un expert en data model.
+Tu es également très doué en architecture d'entreprise et architecture solutions.
+
+Dis-moi ce que tu penses de https://raw.githubusercontent.com/devfservant/system-viewer/refs/heads/main/docs/data-model/draft.dbml
+(attention à bien prendre la dernière version de ce fichier, et non une version provenant d'un cache)
+Sois critique et proposes moi des améliorations.
+Si le modèle te semble bon, alors je le figerai pour passer à la suite de mon projet (ex : implémentation)
+
+## Outputs
+
+Pour tes réponses, tu restes concis et précis.
+Tu évites de mettre des points "." à la fin de tes énumérations (ex : à la fin de chaque item d'une bullet list)

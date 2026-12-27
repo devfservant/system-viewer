@@ -10,30 +10,19 @@ This data model represents the initial MVP scope of SystemViewer.
 MODELING DECISIONS
 
 1. Capability implementation:
-   A capability is implemented by exactly one service component.
+   A capability *belongs* to a service component.
+   Its implementation is modeled through *dependencies* toward other system nodes (e.g.: capabilities from the same component, or others, or both).
    This is an intentional modeling decision.
-   A capability can nevertheless have dependencies towards multiple system nodes through the dependency model.
 
-2. Organization responsibilities:
-   Only two responsibility types are modeled for service components:
-   business owner and technical owner.
-   This is an intentional simplification. Additional responsibility types are deliberately not introduced at this stage.
-
-3. Dependency duplicates:
+2. Dependency duplicates:
    Multiple dependencies between the same pair of system nodes are allowed.
    This is intentional: two nodes may have several distinct interactions,
    even when they share the same source and target.
 
-4. Deployment:
-   A service component represents its logical architectural identity.
-   A deployment represents a deployed occurrence of that component.
-   Healthiness events are associated with deployments rather than directly with logical service components.
-
 POST-MVP ROADMAP
 - Collaborative editing, change history and undo/redo
-- Multiple deployments and deployment instances
-- Multi-environment and multi-tenant support
-- Infrastructure data
+- Multi-tenant support
+- User preferences such as filtered view
 */
 
 
@@ -460,7 +449,6 @@ Use UTC for application input and session settings.
 Every event must reference a known source.
 
 Mock data is represented through the 'mock_data' source.
-There is no dedicated is_mocked column.
 
 
 7. Healthiness events can be updated or deleted, provided that the resulting event intervals remain valid.

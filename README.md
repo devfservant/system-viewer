@@ -145,4 +145,7 @@ This repository does not accept pull requests (only issues).
 
 ## License
 
-SystemViewer is distributed under the MIT License.
+SystemViewer is licensed under [the PolyForm Internal Use License 1.0.0](https://polyformproject.org/licenses/internal-use/1.0.0).  
+Commercial redistribution and external commercial use are not permitted.
+
+See [LICENSE](LICENSE) for details.
