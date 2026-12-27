@@ -74,9 +74,6 @@ ON organization (
   parent_id
 ) NULLS NOT DISTINCT;
 
-The value 0 is reserved for representing root organizations
-in this expression and must never be used as an organization ID.
-
 
 2. Organization level is immutable after creation.
 
@@ -399,16 +396,30 @@ EXECUTE FUNCTION check_system_node_details_kind('service_component');
 
 
 // =====================================================
+// DEPLOYMENT INSTANCE
+// =====================================================
+
+Table deployment_instance {
+  value text [pk]
+  description text
+}
+
+records deployment_instance(value, description) {
+  'production', 'Production environment'
+}
+
+
+// =====================================================
 // DEPLOYMENT
 // =====================================================
 
 Table deployment {
   id int [pk, increment]
   service_component_id int [not null, ref: > service_component_details.system_node_id]
-  name text [not null, note: 'Deployment name, e.g. Production']
+  instance text [not null, ref: > deployment_instance.value]
 
   indexes {
-    (service_component_id, name) [unique]
+    (service_component_id, instance) [unique]
   }
 }
 
@@ -472,6 +483,7 @@ Table healthiness_event {
   id int [pk, increment]
   deployment_id int [not null, ref: > deployment.id]
   status text [not null, ref: > healthiness_status.value]
+  details text [note: 'Reasons why the instance is degraded or unhealthy']
   source text [not null, ref: > health_event_source.value]
   start_datetime timestamptz [not null, note: 'UTC']
   end_datetime timestamptz [note: 'UTC; NULL means ongoing']
@@ -807,9 +819,6 @@ ON technology_product (
   type,
   vendor_id
 ) NULLS NOT DISTINCT;
-
-The value 0 is reserved for representing products without
-a vendor in this expression and must never be used as a vendor ID.
 */
 
 
