@@ -1,0 +1,105 @@
+# SystemViewer — Data Model
+
+## 1. Purpose
+
+This directory contains the data model of SystemViewer.
+
+The model describes the business and technical concepts managed by SystemViewer,  
+their relationships and their integrity requirements.
+
+The data model is designed to be independent of the persistence implementation.
+
+## 2. Architecture Principles
+
+### 2.1 Domain-driven integrity
+
+All integrity constraints MUST be enforced by the domain layer.
+
+The domain is the authoritative owner of:
+
+- Business rules
+- Entity relationships
+- Referential integrity
+- Uniqueness constraints
+- Hierarchical consistency
+- Temporal consistency
+- Lifecycle rules
+
+Integrity MUST NOT depend on database-specific mechanisms.
+
+### 2.2 Persistence independence
+
+SystemViewer supports multiple persistence implementations:
+
+- Relational database storage (PostgreSQL)
+- In-memory storage
+
+Both implementations MUST provide equivalent domain behavior.
+
+Persistence adapters are responsible for storing and retrieving domain data  
+while preserving the guarantees established by the domain.
+
+Database constraints MAY provide additional defensive safeguards,
+but MUST NOT replace domain validation.
+
+### 2.3 Atomicity and concurrency
+
+Domain operations MUST preserve integrity under concurrent access.
+
+Validation and persistence MUST be performed atomically.
+
+The persistence implementation MUST provide the synchronization and transaction mechanisms required  
+to guarantee this behavior.
+
+## 3. File Organization
+
+The data model is split into multiple DBML files.  
+Each file represents a coherent family of entities.
+
+- [organization.dbml](./modules/organization.dbml)
+- ...
+
+Each DBML file MUST be self-documenting and follow the same structure.
+
+## 4. DBML File Structure
+
+Every DBML file MUST contain the following sections, in this order:
+
+1. Header (explains the purpose & scope of the file)
+2. Models (contains DBML definitions)
+3. Modeling Decisions (documents intentional modeling choices and their rationale)
+4. Integrity Constraints (contains constraints applicable to the entities)
+
+## 5. Modeling Conventions
+
+- Use singular names for tables
+- Use snake_case for table and column names
+- Use explicit foreign key references
+- Use primary keys to identify entities
+- Use NOT NULL annotations for mandatory attributes
+- Preserve UNIQUE annotations whenever expressible in DBML
+- Document constraints that cannot be represented directly in DBML
+- Use notes to clarify non-obvious column semantics
+- Avoid duplicating modeling decisions across files
+
+Relationships between entities defined in different files MUST reference their owning model definitions.
+
+## 6. Evolution and Validation
+
+The data model is developed incrementally.
+
+Changes affecting relationships with other entity families MUST also be reviewed for cross-model consistency.
+
+## 7. AI Agent Guidelines
+
+AI agents working on the data model MUST:
+
+- Read this README before modifying any model
+- Respect the modeling decisions documented in each DBML file
+- Respect all integrity constraints
+- Avoid introducing persistence-specific business rules
+- Avoid duplicating concepts or constraints
+- Explicitly identify cross-family impacts
+- Never modify validated modeling decisions without prior approval
+
+When proposing changes, agents MUST explain their impact on the existing model before suggesting implementation.

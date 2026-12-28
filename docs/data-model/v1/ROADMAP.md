@@ -26,6 +26,7 @@ These items are ideas for future consideration, not commitments or requirements 
 ## 4. User configuration
 
 - Preferences (e.g.: filtered views)
+- Roles (reader, contributor, admin)
 
 ## 5. Future Considerations
 

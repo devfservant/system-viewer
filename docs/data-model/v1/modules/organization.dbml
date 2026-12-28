@@ -1,0 +1,113 @@
+/*
+===============================================================================
+ORGANIZATION
+===============================================================================
+
+Defines the organizational structure used by SystemViewer.
+Organizations represent hierarchical organizational units.
+*/
+
+Table organization_level {
+  value text [pk]
+  sort_order int [not null, unique]
+  description text
+}
+
+records organization_level(value, sort_order, description) {
+  'squad', 10, 'Team or squad'
+  'tribe', 20, 'Group of squads'
+  'business_line', 30, 'Business line'
+  'global_business_unit', 40, 'Global business unit'
+  'company', 50, 'Company'
+}
+
+Table organization {
+  id int [pk, increment]
+  name text [not null]
+  level text [not null, ref: > organization_level.value]
+  parent_id int [ref: > organization.id]
+
+  indexes {
+    parent_id
+    level
+    (name, parent_id) [unique]
+  }
+}
+
+/*
+===============================================================================
+MODELING DECISIONS
+===============================================================================
+
+1. ORGANIZATION HIERARCHY
+
+An organization may belong to another organization through parent_id.
+parent_id represents a membership relationship.
+An organization without a parent is a root organization.
+
+2. ORGANIZATION LEVEL
+
+Each organization has exactly one level.
+The level determines its position in the organizational hierarchy.
+
+organization_level.sort_order defines the relative hierarchy:
+- A child organization MUST have a lower sort_order than its parent
+- Intermediate levels MAY be skipped
+The sort_order is a business ordering attribute, not an identifier.
+
+3. ORGANIZATION LEVEL IMMUTABILITY
+
+An organization's level is immutable after creation.
+Changing an organization's level could invalidate its position in the organizational hierarchy.
+
+4. ORGANIZATION NAME UNIQUENESS
+
+Organization names are unique within the same parent organization.
+Root organizations also have unique names.
+
+===============================================================================
+INTEGRITY CONSTRAINTS
+===============================================================================
+
+1. REQUIRED ATTRIBUTES
+
+- organization.name MUST NOT be null, empty or contain only whitespace
+- organization.level MUST NOT be null
+
+2. ORGANIZATION NAME UNIQUENESS
+
+The combination of (name, parent_id) MUST be unique.
+Root organizations MUST also have unique names.
+NULL parent_id values MUST be treated as equal for this uniqueness rule.
+
+3. ORGANIZATION HIERARCHY
+
+- parent_id MUST reference an existing organization, when provided
+- An organization MUST NOT be its own parent
+- An organization hierarchy MUST NOT contain cycles
+- A child organization MUST have a lower sort_order than its parent
+
+4. REFERENCE DATA
+
+- organization.level MUST reference an existing organization_level.value
+- organization_level.sort_order MUST be unique
+- Changes to organization_level.sort_order MUST be controlled
+  because they can invalidate existing organizational hierarchies
+
+6. CYCLE PREVENTION
+
+The strict sort_order relationship between parent and child levels
+mathematically prevents direct and indirect hierarchy cycles.
+
+This guarantee assumes that the hierarchy ordering remains valid.
+
+7. CONCURRENCY
+
+Concurrent operations MUST NOT allow duplicate organization names
+within the same parent or invalid hierarchical relationships.
+
+All integrity constraints MUST be enforced by the domain layer,
+independently of the persistence implementation.
+
+===============================================================================
+*/

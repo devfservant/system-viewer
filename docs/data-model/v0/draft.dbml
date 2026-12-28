@@ -165,7 +165,7 @@ Table system_node {
   kind text [not null, ref: > system_node_kind.value]
   name text [not null]
   purpose text [note: 'The reason why this system node exists']
-  parent_id int [ref: > system_node.id]
+  parent_id int [ref: > system_node.id, note: 'Parent node defining the membership relationship']
 
   indexes {
     parent_id
@@ -801,7 +801,7 @@ Table technology_version {
   technology_product_id int [not null, ref: > technology_product.id]
   version text [not null]
   release_date date
-  end_of_support_date date [note: 'Date from which there is no more security support']
+  end_of_support_date date [note: 'First date from which there is no more security support']
 
   indexes {
     (technology_product_id, version) [unique]
