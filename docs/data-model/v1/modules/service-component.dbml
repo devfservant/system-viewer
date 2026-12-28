@@ -1,0 +1,124 @@
+/*
+===============================================================================
+SERVICE COMPONENT
+===============================================================================
+
+Technical building blocks of the architecture.
+Defines component specialization and organizational ownership.
+*/
+
+use { table system_node } from './system-node'
+use { table organization } from './organization'
+
+Table service_component_nature {
+  value text [pk]
+  description text
+}
+
+records service_component_nature(value, description) {
+  'frontend', 'User-facing application interface'
+  'backend', 'Server-side application logic'
+  'business_microservice', 'Microservice implementing business capabilities'
+  'technical_microservice', 'Microservice providing technical or cross-cutting services'
+  'database', 'Structured data persistence engine'
+  'file_storage', 'File and object storage service'
+  'firewall', 'Network traffic filtering and security enforcement'
+  'api_gateway', 'API entry point, routing and policy enforcement'
+  'web_server', 'HTTP server delivering web content and handling HTTP requests'
+  'application_server', 'Runtime environment executing application business logic'
+  'message_broker', 'Messaging infrastructure enabling asynchronous communication'
+  'scheduler', 'Scheduling and triggering automated tasks'
+  'batch_processor', 'Executing bulk or scheduled data processing'
+  'cache', 'Temporary high-speed data storage'
+  'load_balancer', 'Distributing incoming traffic across multiple instances'
+  'reverse_proxy', 'Forwarding client requests to backend services'
+  'identity_provider', 'Authentication and identity management service'
+  'monitoring_agent', 'Collecting technical metrics, logs or traces'
+}
+
+Table service_component_details {
+  system_node_id int [pk, ref: - system_node.id]
+  nature text [not null, ref: > service_component_nature.value]
+}
+
+Table service_component_ownership_type {
+  value text [pk]
+  description text
+}
+
+records service_component_ownership_type(value, description) {
+  'business_owner', 'Organization sponsoring and funding the service component'
+  'technical_owner', 'Organization responsible for operating the service component (run)'
+  'data_owner', 'Organization accountable for data governance, quality and usage policies associated with the service component'
+  'security_owner', 'Organization accountable for defining and overseeing security requirements and controls applicable to the service component'
+  'product_owner', 'Organization accountable for the product vision, functional priorities and evolution of the service component'
+}
+
+Table service_component_ownership {
+  service_component_id int [not null, ref: > service_component_details.system_node_id]
+  organization_id int [not null, ref: > organization.id]
+  ownership_type text [not null, ref: > service_component_ownership_type.value]
+
+  indexes {
+    (service_component_id, ownership_type) [pk]
+    organization_id
+  }
+}
+
+/*
+===============================================================================
+MODELING DECISIONS
+===============================================================================
+
+1. SERVICE COMPONENT SPECIALIZATION
+
+A service component is a specialized System Node.
+Its specific attributes are stored in service_component_details.
+
+2. SERVICE COMPONENT NATURE
+
+A service component has exactly one nature.
+
+The nature represents its dominant architectural classification.
+A component may exhibit characteristics of multiple natures, but only its dominant classification is recorded.
+This is an intentional trade-off favoring simplicity over multi-dimensional classification.
+
+3. ORGANIZATIONAL OWNERSHIP
+
+Organizational ownership is modeled independently from service_component_details.
+A service component can be associated with multiple organizations, through different ownership types.
+Only one organization may hold a given ownership type for a given service component.
+An organization may hold multiple ownership types for the same service component.
+Ownership types are extensible and are not limited to the initial reference records.
+
+===============================================================================
+INTEGRITY CONSTRAINTS
+===============================================================================
+
+1. REFERENCES
+
+- service_component_details.system_node_id MUST reference an existing system_node.id
+- The referenced System Node MUST have kind = 'service_component'
+- service_component_details.nature MUST reference an existing service_component_nature.value
+- Every service_component MUST have exactly one corresponding service_component_details record, as defined by the System Node specialization rules
+
+2. OWNERSHIP
+
+- service_component_ownership.service_component_id MUST reference an existing service_component_details.system_node_id
+- service_component_ownership.organization_id MUST reference an existing organization.id
+- service_component_ownership.ownership_type MUST reference an existing service_component_ownership_type.value
+- Only one organization MAY be associated with a given service component and ownership type
+
+3. DELETION
+
+- A service component ownership association MUST NOT remain after its service component or organization has been deleted.
+- A service_component_details record MUST NOT be deleted independently of its corresponding System Node.
+
+5. CONCURRENCY
+
+Concurrent operations MUST NOT create duplicate ownership assignments or invalid references.
+
+All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
+
+===============================================================================
+*/

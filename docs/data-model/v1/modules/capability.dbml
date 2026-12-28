@@ -77,6 +77,7 @@ INTEGRITY CONSTRAINTS
 - capability_details.system_node_id MUST reference an existing system_node.id
 - The referenced System Node MUST have kind = 'capability'
 - capability_details.nature MUST reference an existing capability_nature.value
+- Every capability MUST have exactly one corresponding capability_details record, as defined by the System Node specialization rules
 
 2. FILE ASSETS
 
@@ -96,10 +97,6 @@ file_reference MUST NOT be null, empty or contain only whitespace when nature = 
 5. EXPIRATION DATE
 
 expiration_date is optional.
-
-6. SPECIALIZATION
-
-Each capability MUST have exactly one corresponding capability_details record, as defined by the System Node specialization rules.
 
 All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
 
