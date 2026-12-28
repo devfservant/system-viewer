@@ -18,7 +18,7 @@ records system_node_kind(value, description) {
   'service_component', 'Business or technical service component'
   'service_component_group', 'Group of service components'
   'system_actor', 'Human or organizational actor'
-  'end-user', 'End-user category/persona'
+  'end_user', 'end_user category or persona'
 }
 
 Table system_node {
@@ -31,6 +31,7 @@ Table system_node {
   indexes {
     parent_id
     kind
+    (name, parent_id) [unique]
   }
 }
 
@@ -65,19 +66,21 @@ A capability MUST belong to a service component.
 This membership can be direct or indirect through a capability group.
 A capability group MUST belong directly to a service component.
 
-4. ACTOR
+4. ACTORS
 
-An actor represents an entity that interacts with or enables capabilities.
-It can represent:
-- A persona or category of users
-- A human or organizational actor that provides or updates data in a service component
-
-An actor is not part of the System Node membership hierarchy.
+Two distinct kinds of actors are supported: system_actor & end_user.
+Both represent actors that interact with or enable capabilities.
+Actors are not part of the System Node membership hierarchy.
 
 5. SPECIALIZED ENTITIES
 
-Each specialized System Node kind has a dedicated details table, defined in its respective DBML module.
-Each System Node MUST have exactly one corresponding specialization record, according to its kind.
+Specialized attributes are defined in dedicated modules:
+
+- capability → capability_details
+- service_component → service_component_details
+- system_actor and end_user → actor_details
+
+Capability groups and service component groups do not require specialized details.
 
 ===============================================================================
 INTEGRITY CONSTRAINTS
@@ -94,39 +97,61 @@ INTEGRITY CONSTRAINTS
 - parent_id MUST reference an existing system_node.id, when provided
 - A System Node MUST NOT be its own parent
 - The hierarchy MUST NOT contain cycles
+- Parent-child relationships MUST comply with the authorized combinations defined in the "MODELING DECISIONS" section
 
-3. PARENT-CHILD RELATIONSHIPS
-
-The only authorized combinations are given in the "MODELING DECISIONS" section.
-All others MUST be rejected.
-
-4. CAPABILITY MEMBERSHIP
+3. CAPABILITY MEMBERSHIP
 
 - A capability MUST have a parent
-- Its parent MUST be either a service_component or a capability_group
-- A capability_group MUST have a service_component as parent
-- A capability MUST therefore belong to exactly one service_component,
-  either directly or transitively through a capability_group
+- A capability group MUST have a service component as parent
+- A capability MUST belong to exactly one service component,
+  either directly or transitively through a capability group
 
-5. ACTOR HIERARCHY
+4. ACTOR HIERARCHY
 
-An actor MUST NOT have a parent_id.
-An actor MUST NOT be used as a parent of another System Node.
+- A system_actor MUST NOT have a parent_id
+- An end_user MUST NOT have a parent_id
+- Neither actor kind can be used as a parent of another System Node
 
-6. SPECIALIZED ENTITIES
+5. SPECIALIZATION
 
-- Every capability MUST have exactly one corresponding capability_details record
-- Every service_component MUST have exactly one corresponding service_component_details record
-- Every actor MUST have exactly one corresponding actor_details record
-- A System Node MUST NOT have specialization records belonging to another kind
+- Every capability MUST have exactly one capability_details record
+- Every service_component MUST have exactly one service_component_details record
+- Every system_actor and end_user MUST have exactly one actor_details record
+- A System Node MUST NOT have a specialization incompatible with its kind
 
-These constraints are defined here as cross-module domain invariants
-and MUST be consistently enforced by the corresponding modules.
+Creation and deletion of a System Node and its corresponding specialization
+MUST occur within the same atomic business operation.
 
-7. CONCURRENCY
+6. NAME UNIQUENESS
+
+The combination of (name, parent_id) MUST be unique.
+Root System Nodes MUST also have unique names.
+NULL parent_id values MUST be treated as equal for this uniqueness rule.
+
+7. KIND MODIFICATION
+
+The kind of a System Node MAY be modified.
+
+Any modification MUST preserve:
+- Parent-child relationship validity
+- Specialization consistency
+- Referential integrity with other modules
+
+The required specialization changes MUST occur atomically
+with the kind modification.
+
+8. DELETION
+
+A System Node MAY be physically deleted only when it is no longer
+referenced by any other entity or System Node.
+
+Its corresponding specialization MUST be deleted in the same
+atomic business operation.
+
+9. CONCURRENCY
 
 Concurrent operations MUST NOT allow invalid parent-child relationships,
-missing specialization records or duplicate specialization records.
+missing or incompatible specialization records, duplicate names or dangling references.
 
 All integrity constraints MUST be enforced by the domain layer,
 independently of the persistence implementation.
