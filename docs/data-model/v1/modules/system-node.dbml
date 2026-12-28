@@ -1,0 +1,136 @@
+/*
+===============================================================================
+SYSTEM NODE
+===============================================================================
+
+Common foundation for functional and technical architecture entities.
+Defines node kinds and their membership hierarchy.
+*/
+
+Table system_node_kind {
+  value text [pk]
+  description text
+}
+
+records system_node_kind(value, description) {
+  'capability', 'Business or technical capability'
+  'capability_group', 'Group of capabilities'
+  'service_component', 'Business or technical service component'
+  'service_component_group', 'Group of service components'
+  'actor', 'Persona/end-user category or organization acting as an enabler to a capability'
+}
+
+Table system_node {
+  id int [pk, increment]
+  kind text [not null, ref: > system_node_kind.value]
+  name text [not null]
+  purpose text [note: 'The reason why this system node exists']
+  parent_id int [ref: > system_node.id, note: 'Parent node defining the membership relationship']
+
+  indexes {
+    parent_id
+    kind
+  }
+}
+
+/*
+===============================================================================
+MODELING DECISIONS
+===============================================================================
+
+1. GENERIC SYSTEM NODE
+
+System Node is the generic entity representing the functional and technical building blocks of the architecture.
+Specialized attributes are defined in dedicated DBML modules.
+
+2. SYSTEM NODE HIERARCHY — MEMBERSHIP
+
+parent_id represents a membership relationship.
+It does not represent a dependency, an implementation relationship or a technical interaction.
+
+3. CAPABILITY MEMBERSHIP
+
+A capability MUST belong to a service component.
+This membership can be direct or indirect through a capability group.
+A capability group MUST belong directly to a service component.
+
+4. ACTOR
+
+An actor represents an entity that interacts with or enables capabilities.
+It can represent:
+- A persona or category of users
+- A human or organizational actor that provides or updates data in a service component
+
+An actor is not part of the System Node membership hierarchy.
+
+5. SPECIALIZED ENTITIES
+
+Each specialized System Node kind has a dedicated details table, defined in its respective DBML module.
+Each System Node MUST have exactly one corresponding specialization record, according to its kind.
+
+===============================================================================
+INTEGRITY CONSTRAINTS
+===============================================================================
+
+1. REQUIRED ATTRIBUTES
+
+- system_node.kind MUST NOT be null
+- system_node.name MUST NOT be null, empty or contain only whitespace
+- system_node.kind MUST reference an existing system_node_kind.value
+
+2. PARENT REFERENCES
+
+- parent_id MUST reference an existing system_node.id, when provided
+- A System Node MUST NOT be its own parent
+- The hierarchy MUST NOT contain cycles
+
+3. PARENT-CHILD RELATIONSHIPS
+
+Only the following combinations are authorized:
+
+| Parent kind              | Child kind       |
+|--------------------------|------------------|
+| capability_group         | capability       |
+| service_component        | capability       |
+| service_component        | capability_group |
+| service_component_group  | service_component |
+
+All other combinations MUST be rejected.
+
+4. CAPABILITY MEMBERSHIP
+
+- A capability MUST have a parent
+- Its parent MUST be either a service_component or a capability_group
+- A capability_group MUST have a service_component as parent
+- A capability MUST therefore belong to exactly one service_component,
+  either directly or transitively through a capability_group
+
+5. ACTOR HIERARCHY
+
+An actor MUST NOT have a parent_id.
+An actor MUST NOT be used as a parent of another System Node.
+
+6. SPECIALIZED ENTITIES
+
+- Every capability MUST have exactly one corresponding
+  capability_details record
+- Every service_component MUST have exactly one corresponding
+  service_component_details record
+- Every actor MUST have exactly one corresponding
+  actor_details record
+- A System Node MUST NOT have specialization records
+  belonging to another kind
+
+These constraints are defined here as cross-module domain invariants
+and MUST be consistently enforced by the corresponding modules.
+
+7. CONCURRENCY
+
+Concurrent operations MUST NOT allow invalid parent-child relationships,
+missing specialization records or duplicate specialization records.
+
+All integrity constraints MUST be enforced by the domain layer,
+independently of the persistence implementation.
+
+===============================================================================
+*/

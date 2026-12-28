@@ -56,6 +56,7 @@ to guarantee this behavior.
 The data model is split into multiple DBML files.  
 Each file represents a coherent family of entities.
 
+- [system-node.dbml](./modules/system-node.dbml)
 - [organization.dbml](./modules/organization.dbml)
 - ...
 

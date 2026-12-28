@@ -55,12 +55,7 @@ organization_level.sort_order defines the relative hierarchy:
 - Intermediate levels MAY be skipped
 The sort_order is a business ordering attribute, not an identifier.
 
-3. ORGANIZATION LEVEL IMMUTABILITY
-
-An organization's level is immutable after creation.
-Changing an organization's level could invalidate its position in the organizational hierarchy.
-
-4. ORGANIZATION NAME UNIQUENESS
+3. ORGANIZATION NAME UNIQUENESS
 
 Organization names are unique within the same parent organization.
 Root organizations also have unique names.
