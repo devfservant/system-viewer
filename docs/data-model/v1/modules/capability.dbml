@@ -1,0 +1,107 @@
+/*
+===============================================================================
+CAPABILITY
+===============================================================================
+
+Defines functional capabilities and their specialized attributes.
+*/
+
+use { table system_node } from './system-node'
+
+Table capability_nature {
+  value text [pk]
+  description text
+}
+
+records capability_nature(value, description) {
+  'feature', 'Business or technical feature'
+  'data_proxy_asset', 'Asset providing access to or representing data'
+  'data_asset', 'Managed and governed data asset'
+  'file_asset', 'Asset representing a file or document'
+  'secret_asset', 'Asset representing sensitive information or credentials'
+}
+
+Table capability_details {
+  system_node_id int [pk, ref: - system_node.id]
+  nature text [not null, ref: > capability_nature.value]
+  details text [note: 'Complementary information about the nature and characteristics of the capability. MUST NOT contain sensitive information']
+  file_reference text [note: 'Reference to the file asset. Mandatory when nature is file_asset']
+  secret_reference text [note: 'Reference to an externally managed secret']
+  expiration_date date [note: 'Optional expiration date, particularly relevant for secret assets']
+}
+
+/*
+===============================================================================
+MODELING DECISIONS
+===============================================================================
+
+1. CAPABILITY SPECIALIZATION
+
+A capability is a specialized System Node.
+Its specific attributes are stored in capability_details.
+
+2. CAPABILITY NATURE
+
+A capability has exactly one nature:
+- feature
+- data_proxy_asset
+- data_asset
+- file_asset
+- secret_asset
+The nature determines the semantic classification of the capability.
+
+3. DETAILS
+
+details provides optional complementary information about the nature and characteristics of the capability.
+It MUST NOT contain sensitive information, such as credentials, secret values, passwords or API keys.
+
+4. FILE ASSETS
+
+A file_asset represents an asset associated with a file.
+Its location or identity is represented by file_reference.
+file_reference is a logical reference and MUST NOT be interpreted as a physical filesystem path.
+
+5. SECRET ASSETS
+
+A secret_asset represents an asset associated with sensitive information, such as credentials or secrets.
+The actual secret value is managed externally.
+secret_reference identifies the externally managed secret without exposing its value in SystemViewer.
+expiration_date MAY be used to represent the expiration date of the asset.
+
+===============================================================================
+INTEGRITY CONSTRAINTS
+===============================================================================
+
+1. REFERENCES
+
+- capability_details.system_node_id MUST reference an existing system_node.id
+- The referenced System Node MUST have kind = 'capability'
+- capability_details.nature MUST reference an existing capability_nature.value
+
+2. FILE ASSETS
+
+file_reference MUST NOT be null, empty or contain only whitespace when nature = 'file_asset'
+
+3. SECRET ASSETS
+
+- secret_reference can optionally be set, only when nature = 'secret_asset'
+- secret_reference MUST identify an externally managed secret
+- The actual secret value MUST NOT be stored in SystemViewer
+
+4. DETAILS
+
+- details is optional
+- details MUST NOT contain sensitive information
+
+5. EXPIRATION DATE
+
+expiration_date is optional.
+
+6. SPECIALIZATION
+
+Each capability MUST have exactly one corresponding capability_details record, as defined by the System Node specialization rules.
+
+All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
+
+===============================================================================
+*/
