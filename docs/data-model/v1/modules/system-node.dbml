@@ -17,7 +17,8 @@ records system_node_kind(value, description) {
   'capability_group', 'Group of capabilities'
   'service_component', 'Business or technical service component'
   'service_component_group', 'Group of service components'
-  'actor', 'Persona/end-user category or organization acting as an enabler to a capability'
+  'system_actor', 'Human or organizational actor'
+  'end-user', 'End-user category/persona'
 }
 
 Table system_node {
@@ -47,6 +48,16 @@ Specialized attributes are defined in dedicated DBML modules.
 
 parent_id represents a membership relationship.
 It does not represent a dependency, an implementation relationship or a technical interaction.
+The following parent-child combinations are authorized:
+
+| Parent kind              | Child kind       |
+|--------------------------|------------------|
+| capability_group         | capability       |
+| service_component        | capability       |
+| service_component        | capability_group |
+| service_component_group  | service_component |
+
+All other combinations are forbidden.
 
 3. CAPABILITY MEMBERSHIP
 
@@ -86,16 +97,8 @@ INTEGRITY CONSTRAINTS
 
 3. PARENT-CHILD RELATIONSHIPS
 
-Only the following combinations are authorized:
-
-| Parent kind              | Child kind       |
-|--------------------------|------------------|
-| capability_group         | capability       |
-| service_component        | capability       |
-| service_component        | capability_group |
-| service_component_group  | service_component |
-
-All other combinations MUST be rejected.
+The only authorized combinations are given in the "MODELING DECISIONS" section.
+All others MUST be rejected.
 
 4. CAPABILITY MEMBERSHIP
 
@@ -112,14 +115,10 @@ An actor MUST NOT be used as a parent of another System Node.
 
 6. SPECIALIZED ENTITIES
 
-- Every capability MUST have exactly one corresponding
-  capability_details record
-- Every service_component MUST have exactly one corresponding
-  service_component_details record
-- Every actor MUST have exactly one corresponding
-  actor_details record
-- A System Node MUST NOT have specialization records
-  belonging to another kind
+- Every capability MUST have exactly one corresponding capability_details record
+- Every service_component MUST have exactly one corresponding service_component_details record
+- Every actor MUST have exactly one corresponding actor_details record
+- A System Node MUST NOT have specialization records belonging to another kind
 
 These constraints are defined here as cross-module domain invariants
 and MUST be consistently enforced by the corresponding modules.
