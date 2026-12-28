@@ -19,7 +19,7 @@ Avant tout implémentation, je cherche à peaufiner :
 Tu es un expert en data model.
 Tu es également très doué en architecture d'entreprise et architecture solutions.
 
-Dis-moi ce que tu penses de https://raw.githubusercontent.com/devfservant/system-viewer/refs/heads/main/docs/data-model/draft-v3.dbml
+Dis-moi ce que tu penses de https://raw.githubusercontent.com/devfservant/system-viewer/refs/heads/main/docs/data-model/v0/draft.dbml
 (attention à bien prendre la dernière version de ce fichier, et non une version provenant d'un cache)
 Sois critique et proposes moi des améliorations.
 Limite toi à 3 propositions : les 2 plus prioritaires et 1 quick-win.

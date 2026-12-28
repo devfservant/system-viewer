@@ -1,29 +1,18 @@
-// =====================================================
-// SYSTEMVIEWER — DATA MODEL
-// =====================================================
-
 /*
 DISCLAIMER
 
-This data model represents the initial MVP scope of SystemViewer.
+This DBML file defines the structural data model for SystemViewer.
 
-MODELING DECISIONS
+The architectural rationale, intentional modeling decisions and constraints that guide this model are documented separately.  
+Please refer to the following documents before modifying this schema:
 
-1. Capability implementation:
-   A capability *belongs* to exactly one system node (generally a service component).
-   Its implementation is modeled through *dependencies* toward other system nodes (e.g.: capabilities from the same component, or others, or both)
-   in addition to the availability of the node to which it belongs.
-   This is an intentional modeling decision.
+- ./modeling-decisions.md
+  Defines the modeling principles and intentional architectural decisions that MUST be respected by contributors and AI agents
 
-2. Dependency duplicates:
-   Multiple dependencies between the same pair of system nodes are allowed.
-   This is intentional: two nodes may have several distinct interactions,
-   even when they share the same source and target.
+- ./post-mvp.md
+  Lists potential future enhancements that are OUT OF SCOPE for the initial MVP
 
-POST-MVP ROADMAP
-- Collaborative editing, change history and undo/redo
-- Multi-tenant support
-- User preferences such as filtered view
+Any modification impacting an existing modeling decision must be explicitly discussed and validated first.
 */
 
 
@@ -422,25 +411,6 @@ Table deployment {
     (service_component_id, instance) [unique]
   }
 }
-
-/*
-MODELING DECISION:
-
-A service component represents its logical architectural identity.
-
-A deployment represents a deployed occurrence of that component.
-
-A service component can have multiple deployments.
-
-For the initial MVP, Production is the only represented deployment.
-
-The model can later be extended to support multiple environments,
-regions, clusters and deployment instances.
-
-The service_component_id references service_component_details
-rather than system_node directly, ensuring that only service
-components can have deployments.
-*/
 
 
 // =====================================================
@@ -942,17 +912,6 @@ Table dependency {
 }
 
 /*
-DISCLAIMER:
-
-Multiple dependencies between the same pair of system nodes are allowed.
-
-This is intentional because two nodes may have multiple distinct
-interactions, potentially using different protocols or natures.
-
-No unique constraint is applied to
-(dependent_node_id, provider_node_id).
-
-
 POSTGRESQL INTEGRITY CONSTRAINT:
 
 A system node cannot depend on itself.
