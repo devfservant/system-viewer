@@ -18,7 +18,7 @@ records system_node_kind(value, description) {
   'service_component', 'Business or technical service component'
   'service_component_group', 'Group of service components'
   'system_actor', 'Human or organizational actor'
-  'end_user', 'end_user category or persona'
+  'end_user', 'End-user category or persona'
 }
 
 Table system_node {
