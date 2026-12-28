@@ -31,7 +31,6 @@ Table system_node {
   indexes {
     parent_id
     kind
-    (name, parent_id) [unique]
   }
 }
 
@@ -51,12 +50,12 @@ parent_id represents a membership relationship.
 It does not represent a dependency, an implementation relationship or a technical interaction.
 The following parent-child combinations are authorized:
 
-| Parent kind              | Child kind       |
-|--------------------------|------------------|
-| capability_group         | capability       |
-| service_component        | capability       |
-| service_component        | capability_group |
-| service_component_group  | service_component |
+| Parent kind             | Child kind        |
+|-------------------------|-------------------|
+| capability_group        | capability        |
+| service_component       | capability        |
+| service_component       | capability_group  |
+| service_component_group | service_component |
 
 All other combinations are forbidden.
 
@@ -82,6 +81,10 @@ Specialized attributes are defined in dedicated modules:
 
 Capability groups and service component groups do not require specialized details.
 
+6. SYSTEM NODE KIND IMMUTABILITY
+
+The kind of a System Node MUST NOT be modified after creation.
+
 ===============================================================================
 INTEGRITY CONSTRAINTS
 ===============================================================================
@@ -103,8 +106,7 @@ INTEGRITY CONSTRAINTS
 
 - A capability MUST have a parent
 - A capability group MUST have a service component as parent
-- A capability MUST belong to exactly one service component,
-  either directly or transitively through a capability group
+- A capability MUST belong to exactly one service component, either directly or transitively through a capability group
 
 4. ACTOR HIERARCHY
 
@@ -119,42 +121,21 @@ INTEGRITY CONSTRAINTS
 - Every system_actor and end_user MUST have exactly one actor_details record
 - A System Node MUST NOT have a specialization incompatible with its kind
 
-Creation and deletion of a System Node and its corresponding specialization
-MUST occur within the same atomic business operation.
+Creation and deletion of a System Node and its corresponding specialization MUST occur within the same atomic business operation.
 
-6. NAME UNIQUENESS
+6. KIND IMMUTABILITY
 
-The combination of (name, parent_id) MUST be unique.
-Root System Nodes MUST also have unique names.
-NULL parent_id values MUST be treated as equal for this uniqueness rule.
+system_node.kind MUST NOT be modified after creation.
 
-7. KIND MODIFICATION
+7. DELETION
 
-The kind of a System Node MAY be modified.
+A System Node MAY be physically deleted only when it is no longer referenced by any other entity or System Node.
+Its corresponding specialization MUST be deleted in the same atomic business operation.
 
-Any modification MUST preserve:
-- Parent-child relationship validity
-- Specialization consistency
-- Referential integrity with other modules
+8. CONCURRENCY
 
-The required specialization changes MUST occur atomically
-with the kind modification.
-
-8. DELETION
-
-A System Node MAY be physically deleted only when it is no longer
-referenced by any other entity or System Node.
-
-Its corresponding specialization MUST be deleted in the same
-atomic business operation.
-
-9. CONCURRENCY
-
-Concurrent operations MUST NOT allow invalid parent-child relationships,
-missing or incompatible specialization records, duplicate names or dangling references.
-
-All integrity constraints MUST be enforced by the domain layer,
-independently of the persistence implementation.
+Concurrent operations MUST NOT allow invalid parent-child relationships, missing or incompatible specialization records or dangling references.
+All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
 
 ===============================================================================
 */
