@@ -19,6 +19,7 @@ records capability_nature(value, description) {
   'data_asset', 'Managed and governed data asset'
   'file_asset', 'Asset representing a file or document'
   'secret_asset', 'Asset representing sensitive information or credentials'
+  'automation', 'Automated process or operation'
 }
 
 Table capability_details {
@@ -28,6 +29,7 @@ Table capability_details {
   file_reference text [note: 'Reference to the file asset. Mandatory when nature is file_asset']
   secret_reference text [note: 'Reference to an externally managed secret']
   expiration_date date [note: 'Optional expiration date, particularly relevant for secret assets']
+  scheduling text [note: 'Optional cron expression + TZ defining the automation schedule']
 }
 
 /*
@@ -48,6 +50,7 @@ A capability has exactly one nature:
 - data_asset
 - file_asset
 - secret_asset
+- automation
 The nature determines the semantic classification of the capability.
 
 3. DETAILS
@@ -68,6 +71,12 @@ The actual secret value is managed externally.
 secret_reference identifies the externally managed secret without exposing its value in SystemViewer.
 expiration_date MAY be used to represent the expiration date of the asset.
 
+6. AUTOMATION
+
+An automation represents an automated process or operation.
+scheduling MAY contain a cron expression defining its execution schedule.
+An automation does not necessarily require a schedule, as it may be triggered by events or other mechanisms.
+
 ===============================================================================
 INTEGRITY CONSTRAINTS
 ===============================================================================
@@ -85,7 +94,7 @@ file_reference MUST NOT be null, empty or contain only whitespace when nature = 
 
 3. SECRET ASSETS
 
-- secret_reference can optionally be set, only when nature = 'secret_asset'
+- secret_reference MAY optionally be set, only when nature = 'secret_asset'
 - secret_reference MUST identify an externally managed secret
 - The actual secret value MUST NOT be stored in SystemViewer
 
@@ -97,6 +106,11 @@ file_reference MUST NOT be null, empty or contain only whitespace when nature = 
 5. EXPIRATION DATE
 
 expiration_date is optional.
+
+6. AUTOMATION
+
+- scheduling MAY optionally be set, only when nature = 'automation'
+- scheduling MUST follow `<5-field Unix cron-expression> <IANA-timezone>` when provided
 
 All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
 

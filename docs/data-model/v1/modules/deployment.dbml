@@ -1,0 +1,67 @@
+/*
+===============================================================================
+DEPLOYMENT
+===============================================================================
+
+Represents the operational reality of service components.
+*/
+
+use { table service_component_details } from './service-component'
+
+Table deployment_environment {
+  value text [pk]
+  description text
+}
+
+records deployment_environment(value, description) {
+  'production', 'Production environment'
+}
+
+Table deployment {
+  id int [pk, increment]
+  service_component_id int [not null, ref: > service_component_details.system_node_id]
+  environment text [not null, ref: > deployment_environment.value]
+}
+
+/*
+===============================================================================
+MODELING DECISIONS
+===============================================================================
+
+1. SERVICE COMPONENT VS DEPLOYMENT
+
+A service_component represents the architectural identity and role of a service.
+A deployment represents its operational reality.
+A service component may have multiple deployments in the same environment, representing multiple instances or operational deployments.
+
+Deployments are represented at a logical level.
+Exhaustively listing all runtime instances is not required.
+
+2. DEPLOYMENT ENVIRONMENTS
+
+Only production deployments are represented at this stage.
+This is an intentional trade-off favoring simplicity over comprehensive environment coverage.
+Additional environments may be introduced later.
+
+===============================================================================
+INTEGRITY CONSTRAINTS
+===============================================================================
+
+1. REFERENCES
+
+- deployment.service_component_id MUST reference an existing service_component_details.system_node_id
+- deployment.environment MUST reference an existing deployment_environment.value
+
+2. ENVIRONMENT SCOPE
+
+Only the 'production' environment is authorized at this stage.
+
+3. DELETION
+
+- A deployment MUST NOT reference a deleted service component
+- A deployment MAY be deleted independently of its service component, provided that no other entity references it
+
+All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
+
+===============================================================================
+*/

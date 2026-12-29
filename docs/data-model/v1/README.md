@@ -58,7 +58,9 @@ Each file represents a coherent family of entities.
 
 - [system-node.dbml](./modules/system-node.dbml)
 - [capability.dbml](./modules/capability.dbml)
+- [service-component.dbml](./modules/service-component.dbml)
 - [organization.dbml](./modules/organization.dbml)
+- [deployment.dbml](./modules/deployment.dbml)
 - ...
 
 Each DBML file MUST be self-documenting and follow the same structure.
