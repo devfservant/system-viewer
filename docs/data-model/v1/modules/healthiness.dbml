@@ -4,6 +4,7 @@ HEALTHINESS
 ===============================================================================
 
 Represents the operational health history of deployments.
+Health information supports the identification of impacted service components and capabilities through the Information System dependency graph.
 */
 
 use { table deployment } from './deployment'
@@ -19,12 +20,12 @@ records healthiness_status(value, description) {
   'unhealthy', 'Not operating as expected'
 }
 
-Table health_event_source {
+Table health_period_event_source {
   value text [pk]
   description text
 }
 
-records health_event_source(value, description) {
+records health_period_event_source(value, description) {
   'azure_application_insights', 'Azure Application Insights'
   'aws_cloudwatch', 'Amazon CloudWatch'
   'gcp_cloud_monitoring', 'Google Cloud Monitoring'
@@ -33,12 +34,12 @@ records health_event_source(value, description) {
   'mock_data', 'Mock data'
 }
 
-Table healthiness_event {
+Table health_period_event {
   id int [pk, increment]
   deployment_id int [not null, ref: > deployment.id]
   status text [not null, ref: > healthiness_status.value]
-  details text [note: 'Reasons why the deployment is degraded or unhealthy']
-  source text [not null, ref: > health_event_source.value]
+  details text [note: 'Reasons why the deployment instance is degraded or unhealthy']
+  source text [not null, ref: > health_period_event_source.value]
   start_datetime timestamptz [not null, note: 'UTC']
   end_datetime timestamptz [note: 'UTC; NULL means ongoing']
 
@@ -57,29 +58,61 @@ MODELING DECISIONS
 1. HEALTHINESS HISTORY
 
 Healthiness is represented as a history of time intervals associated with deployments.
-Each event describes the health status of a deployment over a given period.
+Each event describes the health status reported by a source over a given period.
 
 2. STATUS
 
-Three healthiness statuses are defined: healthy, degraded and unhealthy.
-The absence of a healthiness event means that the healthiness is unknown.
+Three statuses are defined: healthy, degraded and unhealthy.
 There is intentionally no 'unknown' status.
+
+The absence of an event means that SystemViewer has no health information for the considered period.
+It does not imply that the deployment is unhealthy.
+
+Possible reasons include missing source configuration, source unavailability, interrupted collection or stale information.
+These situations are not distinguished by this model.
 
 3. EVENT SOURCE
 
-Each event identifies its source, allowing the provenance of healthiness information to be tracked.
-Multiple sources may report healthiness information for the same deployment.
+Each event identifies its data provider.
+
+A source represents a provider (e.g. Prometheus), not a specific instance of that provider.
+Distinguishing multiple instances of the same provider is intentionally out of scope.
+
+In practice, a deployment is expected to be monitored by a single source.
+However, the data model does not enforce source exclusivity for a deployment.
+The handling of concurrent sources, if needed, will be defined by a business rule outside the scope of this model.
 
 4. TEMPORAL MODEL
 
 Events use half-open intervals: [start_datetime, end_datetime).
 A NULL end_datetime represents an ongoing event.
 
-Events from the same deployment and source form a non-overlapping healthiness timeline.
+Events for the same deployment and source form a non-overlapping timeline.
 Gaps are allowed.
-Events from different sources may overlap.
 
-5. TIMEZONE
+When a new event starts, any previous ongoing event for the same deployment and source
+MUST be closed at the new event's start_datetime.
+
+Events from different sources may overlap for the same deployment.
+
+5. DETAILS
+
+The details attribute contains an optional free-text description explaining a degraded or unhealthy status.
+It may be provided by the external source.
+It is informational and unstructured, so it should be used with great caution as input for automated business rules.
+
+6. HEALTH AGGREGATION
+
+Aggregating health information from multiple sources into a global deployment status is intentionally out of scope.
+The data model does not define how conflicting or concurrent source information should be interpreted.
+
+7. IMPACT ANALYSIS
+
+Health events provide operational information used by SystemViewer
+to identify impacted service components and capabilities through the Information System dependency graph.
+Impact propagation and capability assessment are application-level concerns, outside the scope of this data model.
+
+8. TIMEZONE
 
 Datetime values represent absolute instants and are handled in UTC.
 
@@ -91,7 +124,7 @@ INTEGRITY CONSTRAINTS
 
 - deployment_id MUST reference an existing deployment.id
 - status MUST reference an existing healthiness_status.value
-- source MUST reference an existing health_event_source.value
+- source MUST reference an existing health_period_event_source.value
 
 2. TEMPORAL CONSISTENCY
 
@@ -101,7 +134,8 @@ INTEGRITY CONSTRAINTS
 
 3. EVENT MANAGEMENT
 
-Healthiness events MAY be updated or deleted, provided that the resulting timeline remains valid.
+- Starting a new event MUST close the previous ongoing event for the same deployment and source at the new event's start_datetime
+- Events MAY be updated or deleted, provided that the resulting timeline remains valid
 
 4. CONCURRENCY
 
