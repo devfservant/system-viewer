@@ -27,7 +27,7 @@ Le premier draft est ici : https://github.com/devfservant/system-viewer/blob/c28
 Plus ici : https://github.com/devfservant/system-viewer/blob/c28276e09224f5f98ccc049718228201a939a818b347766778c90a441d4bf0a2/docs/data-model/v0/modeling-decisions.md
 
 Vue la taille des fichiers et l'éclatement des concepts, nous passons à une modularisation par fichier.
-Voir https://github.com/devfservant/system-viewer/blob/c28276e09224f5f98ccc049718228201a939a818b347766778c90a441d4bf0a2/docs/data-model/v1/README.md
+Voir https://github.com/devfservant/system-viewer/blob/9b3d49991713e7ff1e52d0fda93f4e254fc7ab7c49c73eb5e04cc78eb8819dd0/docs/data-model/v1/README.md
 À côté, tu trouveras également la ROADMAP.md.
 De façon générale, sois critique et proposes moi des améliorations.
 

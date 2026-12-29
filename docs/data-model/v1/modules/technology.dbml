@@ -1,0 +1,165 @@
+/*
+===============================================================================
+TECHNOLOGY
+===============================================================================
+
+Technology catalog and theoretical technology stack of service components.
+*/
+
+use { table service_component_details } from './service-component'
+
+Table vendor {
+  id int [pk, increment]
+  name text [not null, unique]
+}
+
+Table technology_type {
+  value text [pk]
+  description text
+}
+
+records technology_type(value, description) {
+  'operating_system', 'Operating system managing hardware and software resources'
+  'database_management_system', 'Software managing databases'
+  'programming_language', 'Language used to develop software'
+  'framework', 'Reusable software development framework'
+  'runtime', 'Environment executing application code'
+  'middleware', 'Software connecting applications or infrastructure components'
+  'messaging_platform', 'Platform supporting message exchange'
+  'api_management', 'Platform managing API exposure and consumption'
+  'web_server', 'Software handling HTTP requests and web content delivery'
+  'application_server', 'Software executing application workloads'
+  'cloud_platform', 'Cloud infrastructure and platform services'
+  'container_platform', 'Platform running and managing containers'
+  'orchestration_platform', 'Platform orchestrating workloads and services'
+  'identity_access_management', 'Identity and access management solution'
+  'monitoring_observability', 'Monitoring, logging and observability solution'
+  'security', 'Security software and platforms'
+  'storage', 'Data storage technology'
+  'networking', 'Networking technology and infrastructure'
+  'development_tool', 'Software development and delivery tool'
+}
+
+Table technology_product {
+  id int [pk, increment]
+  name text [not null]
+  type text [not null, ref: > technology_type.value]
+  vendor_id int [not null, ref: > vendor.id]
+
+  indexes {
+    (name) [unique]
+  }
+}
+
+Table technology_version {
+  id int [pk, increment]
+  technology_product_id int [not null, ref: > technology_product.id]
+  version text [not null]
+  release_date date
+  end_of_support_date date [note: 'First date from which security support is no longer provided']
+
+  indexes {
+    (technology_product_id, version) [unique]
+  }
+}
+
+Table service_component_technology {
+  system_node_id int [not null, ref: > service_component_details.system_node_id]
+  technology_version_id int [not null, ref: > technology_version.id]
+
+  indexes {
+    (system_node_id, technology_version_id) [pk]
+  }
+}
+
+/*
+===============================================================================
+MODELING DECISIONS
+===============================================================================
+
+1. VENDOR
+
+A vendor represents the publisher, organization or entity responsible for a technology product.
+A vendor is mandatory for every technology product.
+It does not necessarily represent a commercial reseller or support provider.
+
+2. TECHNOLOGY TYPE — SIMPLE CLASSIFICATION
+
+Each technology product is associated with one technology type.
+
+The classification represents the dominant nature or primary role of the product.
+When a product could belong to multiple categories, its dominant type MUST be selected.
+The model intentionally keeps this classification simple.
+It does not aim to provide an exhaustive or hierarchical taxonomy.
+
+3. TECHNOLOGY VERSION
+
+Technology versions are represented as text to accommodate the versioning conventions used by different products.
+
+The accepted format is intentionally restricted to:
+- X
+- X.Y
+- X.Y.Z
+Prerelease qualifiers such as "alpha", "beta" or "RC" may be appended, optionally followed by a numeric identifier.
+An optional "LTS" suffix may also be used.
+This format may be relaxed if future requirements justify it.
+
+4. END OF SUPPORT
+
+end_of_support_date represents the date from which security support is no longer provided for a technology version.
+The model intentionally does not distinguish between standard support, extended support, commercial support or other support lifecycle stages.
+
+5. THEORETICAL TECHNOLOGY STACK
+
+service_component_technology represents the theoretical technology stack associated with a service component.
+It describes the technology products and versions theoretically associated with the component.
+The versions declared in this association do not necessarily match the versions actually deployed or used in practice.
+The model intentionally does not represent the operational state or actual deployed technology versions.
+A future model extension may address this distinction.
+
+===============================================================================
+INTEGRITY CONSTRAINTS
+===============================================================================
+
+1. REQUIRED ATTRIBUTES
+
+- vendor.name MUST NOT be null, empty or contain only whitespace
+- technology_type.value MUST NOT be null or empty
+- technology_product.name MUST NOT be null, empty or contain only whitespace
+- technology_product.type MUST NOT be null
+- technology_product.vendor_id MUST NOT be null
+- technology_version.technology_product_id MUST NOT be null
+- technology_version.version MUST NOT be null or empty
+- service_component_technology.system_node_id MUST NOT be null
+- service_component_technology.technology_version_id MUST NOT be null
+
+2. UNIQUENESS
+
+- vendor.name MUST be unique
+- technology_product.name MUST be unique
+- A technology_version MUST be unique within its technology_product
+- A service component MUST NOT reference the same technology product more than once
+
+3. TECHNOLOGY REFERENCES
+
+- technology_product.type MUST reference an existing technology_type.value
+- technology_product.vendor_id MUST reference an existing vendor.id
+- technology_version.technology_product_id MUST reference an existing technology_product.id
+
+4. TECHNOLOGY VERSION
+
+- technology_version.version MUST follow the format defined in the TECHNOLOGY VERSION modeling decision
+- When both dates are provided, technology_version.end_of_support_date MUST be greater than or equal to technology_version.release_date
+
+5. SERVICE COMPONENT TECHNOLOGY
+
+- service_component_technology.system_node_id MUST reference an existing service_component_details.system_node_id
+- service_component_technology.technology_version_id MUST reference an existing technology_version.id
+- Only service components can be associated with technology versions
+
+6. CONCURRENCY
+
+Concurrent operations MUST NOT allow duplicate vendors, technology products, technology versions or service component technology associations.
+
+All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
+*/
