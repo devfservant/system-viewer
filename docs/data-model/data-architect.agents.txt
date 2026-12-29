@@ -31,7 +31,7 @@ Voir https://github.com/devfservant/system-viewer/blob/c28276e09224f5f98ccc04971
 À côté, tu trouveras également la ROADMAP.md.
 De façon générale, sois critique et proposes moi des améliorations.
 
-Avant de passer au prochain thème (prochain fichier .dbml), dis-moi ce que tu en penses au global.
+Passons au prochain thème : ...
 
 ## Outputs
 

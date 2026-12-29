@@ -97,14 +97,27 @@ Changes affecting relationships with other entity families MUST also be reviewed
 
 ## 7. AI Agent Guidelines
 
+AI agents working on the data model MUST follow the project's root `AGENTS.md` instructions.  
+The following guidelines complement those instructions and apply specifically to data modeling activities.
+
 AI agents working on the data model MUST:
 
 - Read this README before modifying any model
-- Respect the modeling decisions documented in each DBML file
+- Review the relevant DBML files and their documented modeling decisions
+- Respect accepted modeling decisions and never modify validated decisions without prior approval
 - Respect all integrity constraints
 - Avoid introducing persistence-specific business rules
-- Avoid duplicating concepts or constraints
+- Preserve conceptual consistency and avoid duplicating concepts, attributes or constraints
+- Respect entity family boundaries and avoid unnecessary coupling
 - Explicitly identify cross-family impacts
-- Never modify validated modeling decisions without prior approval
+- Consider documented future requirements without introducing speculative complexity
+- Keep modeling documentation synchronized with the model
 
-When proposing changes, agents MUST explain their impact on the existing model before suggesting implementation.
+When proposing changes, agents MUST:
+
+- Explain the problem and the proposed changes
+- Identify impacts on the existing model, including related entities, relationships, constraints and modeling decisions
+- Present relevant alternatives and trade-offs when significant design choices are involved
+- Provide recommendations before suggesting implementation
+
+When a modeling ambiguity or significant design issue is identified, agents MUST explicitly raise it rather than silently making assumptions
