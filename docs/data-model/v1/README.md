@@ -62,6 +62,7 @@ Each file represents a coherent family of entities.
 - [organization.dbml](./modules/organization.dbml)
 - [deployment.dbml](./modules/deployment.dbml)
 - [healthiness.dbml](./modules/healthiness.dbml)
+- [technology.dbml](./modules/technology.dbml)
 - ...
 
 Each DBML file MUST be self-documenting and follow the same structure.
@@ -70,7 +71,7 @@ Each DBML file MUST be self-documenting and follow the same structure.
 
 Every DBML file MUST contain the following sections, in this order:
 
-1. Header (explains the purpose & scope of the file)
+1. Header (explains the purpose & scope of the file, in 1 or 2 lines)
 2. Models (contains DBML definitions)
 3. Modeling Decisions (documents intentional modeling choices and their rationale)
 4. Integrity Constraints (contains constraints applicable to the entities)
@@ -103,7 +104,7 @@ The following guidelines complement those instructions and apply specifically to
 AI agents working on the data model MUST:
 
 - Read this README before modifying any model
-- Review the relevant DBML files and their documented modeling decisions
+- Review all the DBML files and their documented modeling decisions
 - Respect accepted modeling decisions and never modify validated decisions without prior approval
 - Respect all integrity constraints
 - Avoid introducing persistence-specific business rules

@@ -95,14 +95,14 @@ It does not aim to provide an exhaustive or hierarchical taxonomy.
 3. TECHNOLOGY VERSION
 
 Technology versions are represented as text to accommodate the versioning conventions used by different products.
+The accepted format is intentionally restricted to X, X.Y or X.Y.Z.
 
-The accepted format is intentionally restricted to:
-- X
-- X.Y
-- X.Y.Z
-Prerelease qualifiers such as "alpha", "beta" or "RC" may be appended, optionally followed by a numeric identifier.
-An optional "LTS" suffix may also be used.
-This format may be relaxed if future requirements justify it.
+Optional suffixes are separated from the numeric version by a hyphen.
+Prerelease qualifiers are limited to "alpha", "beta" or "rc".
+A prerelease qualifier MAY be followed by a numeric identifier separated by a hyphen.
+An optional "LTS" suffix MAY also be used.
+
+The format may be relaxed if future requirements justify it.
 
 4. END OF SUPPORT
 
@@ -129,7 +129,7 @@ INTEGRITY CONSTRAINTS
 - technology_product.type MUST NOT be null
 - technology_product.vendor_id MUST NOT be null
 - technology_version.technology_product_id MUST NOT be null
-- technology_version.version MUST NOT be null or empty
+- technology_version.version MUST NOT be null, empty or contain only whitespace
 - service_component_technology.system_node_id MUST NOT be null
 - service_component_technology.technology_version_id MUST NOT be null
 
@@ -148,7 +148,8 @@ INTEGRITY CONSTRAINTS
 
 4. TECHNOLOGY VERSION
 
-- technology_version.version MUST follow the format defined in the TECHNOLOGY VERSION modeling decision
+- technology_version.version MUST match the following regular expression:
+  ^[0-9]+(\.[0-9]+){0,2}(-(alpha|beta|rc)(-[0-9]+)?|-LTS)?$
 - When both dates are provided, technology_version.end_of_support_date MUST be greater than or equal to technology_version.release_date
 
 5. SERVICE COMPONENT TECHNOLOGY
@@ -156,6 +157,7 @@ INTEGRITY CONSTRAINTS
 - service_component_technology.system_node_id MUST reference an existing service_component_details.system_node_id
 - service_component_technology.technology_version_id MUST reference an existing technology_version.id
 - Only service components can be associated with technology versions
+- A service component MUST NOT reference multiple versions of the same technology product
 
 6. CONCURRENCY
 
