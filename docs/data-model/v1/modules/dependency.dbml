@@ -27,9 +27,9 @@ Table dependency_execution_trigger {
 
 records dependency_execution_trigger(value, description) {
   'manual', 'Explicitly triggered by an actor'
-  'scheduled', 'Triggered according to a predefined schedule'
+  'scheduled', 'Triggered according to a predefined time-based schedule'
   'event_driven', 'Triggered by the occurrence of an event'
-  'automatic', 'Automatically triggered by the system'
+  'automatic', 'Triggered automatically by internal system logic, independently of an explicit actor action, schedule or external event'
 }
 
 Table dependency_communication_mode {
@@ -38,9 +38,9 @@ Table dependency_communication_mode {
 }
 
 records dependency_communication_mode(value, description) {
-  'synchronous', 'Communication requiring an immediate response'
-  'asynchronous', 'Communication not requiring an immediate response'
-  'streaming', 'Continuous exchange of data or events'
+  'synchronous', 'The dependent node waits for the interaction result before continuing its execution'
+  'asynchronous', 'The dependent node does not wait for the interaction result before continuing its execution'
+  'streaming', 'Continuous exchange of data or events between the dependent and provider nodes'
 }
 
 Table dependency_processing_mode {
@@ -49,8 +49,8 @@ Table dependency_processing_mode {
 }
 
 records dependency_processing_mode(value, description) {
-  'real_time', 'Data processed as it becomes available'
-  'batch', 'Data processed in grouped operations'
+  'real_time', 'Data is processed as it becomes available, with latency compatible with the intended business need'
+  'batch', 'Data is accumulated or grouped and processed together as a unit'
 }
 
 Table dependency_protocol {
@@ -142,22 +142,25 @@ The supported kinds are:
 - usage: consumption of capabilities or services
 - data_access: dependency on a data asset
 - event: dependency involving event production or consumption
+The kind does not prescribe the communication protocol or execution characteristics.
 
 4. DEPENDENCY PROTOCOL
 
-The protocol describes the technical protocol used to implement the dependency.
+The protocol describes the technical protocol, interface or communication mechanism used to implement the dependency.
 It is optional and independent of the dependency kind.
 The protocol MUST reference an existing dependency_protocol value.
+The protocol reference is a pragmatic classification and does not imply that all values belong to the same technical abstraction level.
 When multiple protocol notions overlap, the dominant applicable notion MUST be preferred.
 
 5. EXECUTION CHARACTERISTICS
 
-Execution characteristics describe independent dimensions of the dependency:
-- execution_trigger describes how the interaction is initiated
-- communication_mode describes how the dependent and provider nodes communicate
-- processing_mode describes how the exchanged or accessed data is processed
-These dimensions are independent and optional.
-Their values are defined by their respective reference tables.
+Execution characteristics describe three independent dimensions of a dependency.
+They are optional and MUST NOT be conflated.
+- execution_trigger describes what initiates the execution of the dependency
+- communication_mode describes how the dependent and provider nodes interact and whether the dependent node waits for the interaction result
+- processing_mode describes how data involved in the dependency is processed
+These dimensions describe different aspects of the dependency.
+For example, a scheduled dependency can use synchronous communication and batch processing.
 
 6. DATA FLOW DIRECTION
 
@@ -165,8 +168,15 @@ data_flow_direction describes the direction of data circulation between the depe
 The direction is always expressed from the dependent node's perspective.
 - inbound: data flows from provider to dependent node
 - outbound: data flows from dependent node to provider
-The direction is optional.
+The direction is optional and MUST only be used when the dependency involves an identifiable data flow.
+
 A single Dependency can describe only one data flow direction.
+This is a deliberate MVP simplification:
+- A dependency cannot describe multiple distinct data flows
+- A dependency cannot describe bidirectional data flows
+- A dependency does not identify the specific data assets being exchanged
+Bidirectional exchanges require separate dependencies.
+These limitations MAY be addressed in a future model evolution.
 
 7. EXECUTION ORDER
 
@@ -174,7 +184,22 @@ execution_order represents an optional execution stage within the dependent Syst
 Dependencies sharing the same execution_order are considered parallel.
 Dependencies with different execution_order values are considered sequential, in ascending order.
 NULL means that no execution order is defined.
-This mechanism does not represent conditional execution or multiple execution plans.
+
+MVP SCOPE AND LIMITATIONS:
+
+The execution order is global for a given dependent System Node.
+
+All dependencies of the same dependent System Node share a single execution ordering context.
+
+The model does not support:
+- Multiple independent execution plans for the same dependent System Node
+- Different execution orders depending on the business use case
+- Conditional execution or branching
+- Explicit dependencies between execution stages
+
+This limitation is accepted for the MVP.
+
+A future evolution MAY introduce an explicit execution plan entity to support multiple execution contexts.
 
 ===============================================================================
 INTEGRITY CONSTRAINTS
