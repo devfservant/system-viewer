@@ -1,0 +1,224 @@
+
+/*
+===============================================================================
+DEPENDENCY
+===============================================================================
+
+Models dependencies between System Nodes, their execution characteristics and data flow direction.
+*/
+
+use { table system_node } from './system-node'
+
+Table dependency_kind {
+  value text [pk]
+  description text
+}
+
+records dependency_kind(value, description) {
+  'usage', 'Consumption of capabilities or services'
+  'data_access', 'Dependency on data'
+  'event', 'Dependency involving the production or consumption of events'
+}
+
+Table dependency_execution_trigger {
+  value text [pk]
+  description text
+}
+
+records dependency_execution_trigger(value, description) {
+  'manual', 'Explicitly triggered by an actor'
+  'scheduled', 'Triggered according to a predefined schedule'
+  'event_driven', 'Triggered by the occurrence of an event'
+  'automatic', 'Automatically triggered by the system'
+}
+
+Table dependency_communication_mode {
+  value text [pk]
+  description text
+}
+
+records dependency_communication_mode(value, description) {
+  'synchronous', 'Communication requiring an immediate response'
+  'asynchronous', 'Communication not requiring an immediate response'
+  'streaming', 'Continuous exchange of data or events'
+}
+
+Table dependency_processing_mode {
+  value text [pk]
+  description text
+}
+
+records dependency_processing_mode(value, description) {
+  'real_time', 'Data processed as it becomes available'
+  'batch', 'Data processed in grouped operations'
+}
+
+Table dependency_protocol {
+  value text [pk]
+  description text
+}
+
+records dependency_protocol(value, description) {
+  'http', 'Hypertext Transfer Protocol'
+  'https', 'HTTP secured with TLS'
+  'soap', 'Simple Object Access Protocol'
+  'graphql', 'GraphQL API query protocol'
+  'grpc', 'High-performance remote procedure call framework'
+  'websocket', 'Full-duplex communication protocol over a persistent connection'
+  'jdbc', 'Java Database Connectivity'
+  'odbc', 'Open Database Connectivity'
+  'sql', 'Structured Query Language interface'
+  'amqp', 'Advanced Message Queuing Protocol'
+  'mqtt', 'Message Queuing Telemetry Transport'
+  'ftp', 'File Transfer Protocol'
+  'sftp', 'SSH File Transfer Protocol'
+  'smtp', 'Simple Mail Transfer Protocol'
+  'dns', 'Domain Name System protocol'
+  'tcp', 'Transmission Control Protocol'
+  'udp', 'User Datagram Protocol'
+
+  'sap_rfc', 'SAP Remote Function Call protocol for communication with SAP systems'
+}
+
+Table dependency_data_flow_direction {
+  value text [pk]
+  description text
+}
+
+records dependency_data_flow_direction(value, description) {
+  'inbound', 'Data flows from provider to dependent node'
+  'outbound', 'Data flows from dependent node to provider'
+}
+
+Table dependency {
+  id int [pk, increment]
+  dependent_node_id int [not null, ref: > system_node.id, note: 'System Node depending on the provider']
+  provider_node_id int [not null, ref: > system_node.id, note: 'System Node providing the dependency']
+  name text [not null]
+  description text
+  kind text [not null, ref: > dependency_kind.value]
+
+  execution_trigger text [ref: > dependency_execution_trigger.value]
+  communication_mode text [ref: > dependency_communication_mode.value]
+  processing_mode text [ref: > dependency_processing_mode.value]
+  protocol text [ref: > dependency_protocol.value]
+  data_flow_direction text [ref: > dependency_data_flow_direction.value]
+  execution_order int [note: 'Optional execution stage within the dependent System Node']
+
+  indexes {
+    dependent_node_id
+    provider_node_id
+    kind
+    (dependent_node_id, execution_order)
+  }
+}
+
+/*
+===============================================================================
+MODELING DECISIONS
+===============================================================================
+
+1. GENERIC DEPENDENCY
+
+A Dependency represents a relationship in which a System Node depends on another System Node.
+Both dependent_node_id and provider_node_id reference System Nodes.
+
+Capability-to-capability dependencies are the preferred modeling approach.
+This is an architectural convention, not an integrity constraint.
+
+Dependencies involving actors, capability groups and higher-level System Nodes are also supported.
+
+2. DEPENDENCY DUPLICATES
+
+Multiple dependencies between the same pair of System Nodes are allowed.
+Each dependency represents a distinct relationship.
+No uniqueness constraint applies to the combination of dependent_node_id and provider_node_id.
+
+3. DEPENDENCY KIND
+
+The kind describes the semantic nature of the dependency.
+It MUST remain independent of technical implementation details.
+The supported kinds are:
+- usage: consumption of capabilities or services
+- data_access: dependency on a data asset
+- event: dependency involving event production or consumption
+
+4. DEPENDENCY PROTOCOL
+
+The protocol describes the technical protocol used to implement the dependency.
+It is optional and independent of the dependency kind.
+The protocol MUST reference an existing dependency_protocol value.
+When multiple protocol notions overlap, the dominant applicable notion MUST be preferred.
+
+5. EXECUTION CHARACTERISTICS
+
+Execution characteristics describe independent dimensions of the dependency:
+- execution_trigger describes how the interaction is initiated
+- communication_mode describes how the dependent and provider nodes communicate
+- processing_mode describes how the exchanged or accessed data is processed
+These dimensions are independent and optional.
+Their values are defined by their respective reference tables.
+
+6. DATA FLOW DIRECTION
+
+data_flow_direction describes the direction of data circulation between the dependent and provider nodes.
+The direction is always expressed from the dependent node's perspective.
+- inbound: data flows from provider to dependent node
+- outbound: data flows from dependent node to provider
+The direction is optional.
+A single Dependency can describe only one data flow direction.
+
+7. EXECUTION ORDER
+
+execution_order represents an optional execution stage within the dependent System Node.
+Dependencies sharing the same execution_order are considered parallel.
+Dependencies with different execution_order values are considered sequential, in ascending order.
+NULL means that no execution order is defined.
+This mechanism does not represent conditional execution or multiple execution plans.
+
+===============================================================================
+INTEGRITY CONSTRAINTS
+===============================================================================
+
+1. REQUIRED ATTRIBUTES
+
+- dependency.name MUST NOT be null, empty or contain only whitespace
+- dependent_node_id MUST NOT be null
+- provider_node_id MUST NOT be null
+- kind MUST reference an existing dependency_kind.value
+
+2. DEPENDENCY REFERENCES
+
+- Both dependency endpoints MUST reference existing System Nodes
+- dependent_node_id MUST differ from provider_node_id
+- Multiple dependencies between the same pair of System Nodes MUST be allowed
+
+3. DEPENDENCY PROTOCOL
+
+- protocol, when provided, MUST reference an existing dependency_protocol.value
+
+4. EXECUTION CHARACTERISTICS
+
+- execution_trigger, when provided, MUST reference an existing dependency_execution_trigger.value
+- communication_mode, when provided, MUST reference an existing dependency_communication_mode.value
+- processing_mode, when provided, MUST reference an existing dependency_processing_mode.value
+
+5. DATA FLOW DIRECTION
+
+- data_flow_direction, when provided, MUST reference an existing dependency_data_flow_direction.value
+
+6. EXECUTION ORDER
+
+- execution_order, when provided, MUST be a positive integer
+- Dependencies sharing the same execution_order within a dependent System Node MUST be considered parallel
+- Dependencies with different execution_order values MUST be considered sequential, in ascending order
+- No execution order MUST be inferred when execution_order is NULL
+
+7. ATOMICITY AND CONCURRENCY
+
+Concurrent operations MUST NOT allow invalid references or inconsistent domain state.
+
+All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
+
+===============================================================================
+*/

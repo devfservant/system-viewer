@@ -1,0 +1,11 @@
+souvent dans mes schémas d'archi, je mets les networks dans lesquels sont mes services components.
+aide-moi à modélider cela.
+utilise juste les éléments DBML (tables, records).
+ça doit couvrir les usecases suivants :
+
+exemple 1 : une VM est sur un serveur on-premise d'une certaine bulle réseau du réseau interne de l'entreprise
+exemple 2 : un pod est déployé sur un service kubernetes AKS dans une certaine souscription Azure
+exemple 3 : un fichier (capability) est présent dans un storage container, présent dans un storage account, dans une souscription Azure
+exemple 4 : un service SaaS cloud Salesforce
+
+donne les records associés, que je puisse plus bien me projeter dans ta modélisation

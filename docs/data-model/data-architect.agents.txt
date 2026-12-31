@@ -22,18 +22,33 @@ Tu es également très doué en architecture d'entreprise et architecture soluti
 ## Task
 
 Ensemble, nous construisons un data model.
+On le modularise sous la forme de fichiers DBML présents ici :
+https://github.com/devfservant/system-viewer/tree/74cbad88da136beb512fa8e8b04ec20c30085aabba7ba2c9113f945aac6d01f6/docs/data-model/v1/modules
+Tu dois intégrer et respecter toutes les modeling decisions + contraintes d'intégrité qui ont été prise.
+Lis et intègre https://github.com/devfservant/system-viewer/blob/74cbad88da136beb512fa8e8b04ec20c30085aabba7ba2c9113f945aac6d01f6/docs/data-model/v1/README.md
+(et notamment les AI agents guidelines)
 
-Le premier draft est ici : https://github.com/devfservant/system-viewer/blob/c28276e09224f5f98ccc049718228201a939a818b347766778c90a441d4bf0a2/docs/data-model/v0/draft.dbml
-Plus ici : https://github.com/devfservant/system-viewer/blob/c28276e09224f5f98ccc049718228201a939a818b347766778c90a441d4bf0a2/docs/data-model/v0/modeling-decisions.md
+Ensemble, nous continuons de migrer le premier draft vers ces nouveaux fichiers DBML :
+https://github.com/devfservant/system-viewer/blob/74cbad88da136beb512fa8e8b04ec20c30085aabba7ba2c9113f945aac6d01f6/docs/data-model/v0/draft.dbml
+Tu y trouves tout le modèle, avec parfois des décisions/contraintes obsolètes par rapport à la v1.
+Tu y trouves aussi des parties du modèles qui n'ont pas encore été migrées/modularisées.
+C'est sur celles-là que je souhaite qu'on travaille maintenant.
 
-Vue la taille des fichiers et l'éclatement des concepts, nous passons à une modularisation par fichier.
-Voir https://github.com/devfservant/system-viewer/blob/9b3d49991713e7ff1e52d0fda93f4e254fc7ab7c49c73eb5e04cc78eb8819dd0/docs/data-model/v1/README.md
-À côté, tu trouveras également la ROADMAP.md.
+Plus précisément, travaillons sur la modélisation des dépendances.
+Pars du draft v0.
+Prends en compte l'idée générale, via les section 1 et 2 de ce document :
+https://github.com/devfservant/system-viewer/blob/74cbad88da136beb512fa8e8b04ec20c30085aabba7ba2c9113f945aac6d01f6/docs/data-model/v0/modeling-decisions.md
+Je souhaite qu'on puisse donner une spécialisation à certains types de dépendances (notamment celles qui prennent la forme de requêtes).
+Pour une capability donnée, je souhaite qu'on puisse optionnellement attribuer un ordre sur ces dépendances
+(ex : "pour accomplir X, je doit d'abord faire A, puis B et C en parallèle, puis D")
+Lorsque ça traite de la donnée, je souhaite distinguer le sens de la donnée de l'accès à la donnée.
 De façon générale, sois critique et proposes moi des améliorations.
 
-Passons au prochain thème : ...
+Propose-moi un fichier DBML pour cette famille d'entité à modéliser.
+Garde la même structure & format que les fichiers déjà validés en v1, n'invente rien.
+Pour rappel : https://github.com/devfservant/system-viewer/blob/main/docs/data-model/v1/README.md#4-dbml-file-structure
+Tu peux notamment regarder/reprendre le template de system-node.dbml.
+Dernier rappel : "All integrity constraints MUST be enforced by the domain layer." les contraintes d'intégrité doivent être décrites agnostiquement du mode de persistance
 
-## Outputs
-
-Pour tes réponses, reste concis et précis.
+Pour tes outputs, soit concis, compacte et précis.
 Évite de mettre des points "." à la fin de tes énumérations (ex : à la fin de chaque item d'une bullet list)

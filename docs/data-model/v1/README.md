@@ -57,6 +57,7 @@ The data model is split into multiple DBML files.
 Each file represents a coherent family of entities.
 
 - [system-node.dbml](./modules/system-node.dbml)
+- [depedency.dbml](./modules/dependency.dbml)
 - [capability.dbml](./modules/capability.dbml)
 - [service-component.dbml](./modules/service-component.dbml)
 - [organization.dbml](./modules/organization.dbml)
