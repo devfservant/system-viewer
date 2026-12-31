@@ -14,11 +14,12 @@ Table organization_level {
 }
 
 records organization_level(value, sort_order, description) {
-  'squad', 10, 'Team or squad'
-  'tribe', 20, 'Group of squads'
-  'business_line', 30, 'Business line'
-  'global_business_unit', 40, 'Global business unit'
-  'company', 50, 'Company'
+  'individual', 10, 'A person'
+  'squad', 20, 'Team or squad'
+  'tribe', 30, 'Group of squads'
+  'business_line', 40, 'Business line'
+  'global_business_unit', 50, 'Global business unit'
+  'company', 60, 'Company'
 }
 
 Table organization {

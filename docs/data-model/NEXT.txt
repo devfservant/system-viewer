@@ -1,3 +1,5 @@
+HOSTING AND NETWORK
+
 souvent dans mes schémas d'archi, je mets les networks dans lesquels sont mes services components.
 aide-moi à modélider cela.
 utilise juste les éléments DBML (tables, records).
@@ -9,3 +11,7 @@ exemple 3 : un fichier (capability) est présent dans un storage container, pré
 exemple 4 : un service SaaS cloud Salesforce
 
 donne les records associés, que je puisse plus bien me projeter dans ta modélisation
+
+SYSTEM ACTOR
+
+association obligatoire avec une organisation

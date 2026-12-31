@@ -34,8 +34,8 @@ Tu y trouves tout le modèle, avec parfois des décisions/contraintes obsolètes
 Tu y trouves aussi des parties du modèles qui n'ont pas encore été migrées/modularisées.
 C'est sur celles-là que je souhaite qu'on travaille maintenant.
 
-Plus précisément, travaillons sur la modélisation des labels.
-Normalement, c'est assez simple.
+Plus précisément, travaillons sur la modélisation des XYZ.
+...
 Pars du draft v0.
 De façon générale, sois critique et proposes moi des améliorations.
 

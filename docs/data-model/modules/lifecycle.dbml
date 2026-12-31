@@ -1,0 +1,148 @@
+/*
+===============================================================================
+LIFECYCLE
+===============================================================================
+
+Defines lifecycle statuses and the lifecycle history of System Nodes.
+*/
+
+use { table system_node } from './system-node'
+
+Table lifecycle_status {
+  value text [pk]
+  sort_order int [not null, unique]
+  description text
+}
+
+records lifecycle_status(value, sort_order, description) {
+  'planned', 10, 'Planned but not yet active'
+  'active', 20, 'Currently active'
+  'deprecated', 30, 'Still available but no longer recommended'
+  'sunset', 40, 'Retired or no longer available'
+}
+
+Table lifecycle_event {
+  id int [pk, increment]
+  system_node_id int [not null, ref: > system_node.id]
+  status text [not null, ref: > lifecycle_status.value]
+  date date [not null, note: 'Calendar date, without timezone']
+
+  indexes {
+    system_node_id
+    (system_node_id, date) [unique]
+    (system_node_id, status) [unique]
+  }
+}
+
+
+/*
+===============================================================================
+MODELING DECISIONS
+===============================================================================
+
+1. LIFECYCLE STATUS
+
+Lifecycle statuses are managed through a dedicated reference entity.
+Each status has a unique sort_order defining its relative position in the lifecycle progression.
+The initial lifecycle statuses are: planned, active, deprecated and sunset.
+
+2. LIFECYCLE PROGRESSION
+
+Lifecycle progression is strictly monotonic.
+A System Node can progress to a status with a higher sort_order, but cannot return to a previous status.
+Intermediate statuses MAY be skipped.
+
+This linear progression is an intentional MVP design decision.
+It MAY be reconsidered and evolved after the MVP if business requirements justify more flexible lifecycle transitions.
+
+3. LIFECYCLE HISTORY
+
+Lifecycle events represent the history of status changes for a System Node.
+The current lifecycle status is derived from the latest lifecycle event.
+No lifecycle event means that no lifecycle status has been assigned.
+The first recorded lifecycle status MAY be any valid status.
+A System Node MAY therefore start directly with 'active', 'deprecated' or 'sunset'.
+
+4. EVENT DATES
+
+Lifecycle event dates represent calendar dates without timezone information.
+Events for the same System Node MUST follow strictly increasing dates.
+
+5. EVENT MUTABILITY AND AUDITABILITY
+
+Lifecycle events MUST NOT be updated after creation.
+
+An event MAY be deleted, provided that the resulting lifecycle history remains valid.
+SystemViewer and its lifecycle event history are not intended to provide an audit trail.
+The ability to delete lifecycle events is an intentional MVP design decision.
+This decision MAY be reconsidered after the MVP if auditability or historical traceability becomes a business requirement.
+
+6. STATUS ORDER IMMUTABILITY
+
+Existing sort_order values MUST NOT be modified without a controlled domain migration,
+as changing their relative ordering may invalidate existing lifecycle histories.
+
+7. EVENT OWNERSHIP
+
+Each lifecycle event belongs to exactly one System Node.
+A System Node MAY have multiple lifecycle events.
+
+/*
+===============================================================================
+INTEGRITY CONSTRAINTS
+===============================================================================
+
+1. REQUIRED ATTRIBUTES
+
+- lifecycle_status.value MUST NOT be null, empty or contain only whitespace
+- lifecycle_status.sort_order MUST NOT be null
+- lifecycle_event.system_node_id MUST NOT be null
+- lifecycle_event.status MUST NOT be null
+- lifecycle_event.date MUST NOT be null
+
+2. LIFECYCLE STATUS UNIQUENESS
+
+- Lifecycle status values MUST be unique
+- Lifecycle status sort_order values MUST be unique
+
+3. SYSTEM NODE REFERENCES
+
+- lifecycle_event.system_node_id MUST reference an existing System Node
+- lifecycle_event.status MUST reference an existing Lifecycle Status
+
+4. EVENT UNIQUENESS
+
+- A System Node MUST NOT have multiple lifecycle events on the same date
+- A System Node MUST NOT have multiple events for the same status
+
+5. TEMPORAL CONSISTENCY
+
+For each System Node:
+- Lifecycle event dates MUST be strictly increasing
+- Lifecycle status sort_order values MUST be strictly increasing
+- Intermediate lifecycle statuses MAY be skipped
+- The first lifecycle event MAY reference any valid lifecycle status
+
+6. EVENT MUTABILITY
+
+- Lifecycle events MUST NOT be updated after creation
+- Lifecycle events MAY be deleted provided that the resulting lifecycle history remains valid
+- New lifecycle events MUST preserve the validity of the entire history
+
+7. STATUS REFERENCE DATA
+
+- Changes to existing lifecycle status sort_order values MUST NOT invalidate existing lifecycle histories
+- Changes to lifecycle status reference data MUST preserve the validity of all existing lifecycle events
+
+8. DELETION
+
+- Deleting a System Node MUST cascade to all its lifecycle events
+- Lifecycle events MUST be deleted as part of the same atomic domain operation
+
+9. ATOMICITY AND CONCURRENCY
+
+- Concurrent lifecycle event operations for the same System Node MUST NOT produce conflicting or invalid histories
+- Lifecycle history validation and persistence MUST be performed atomically
+
+All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
+*/
