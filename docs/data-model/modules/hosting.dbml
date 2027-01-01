@@ -1,0 +1,409 @@
+/*
+===============================================================================
+HOSTING
+===============================================================================
+
+Catalog of hosting resource types and instances.
+Represents physical, virtual, cloud and SaaS resources, their hierarchy and their association with operational deployments.
+*/
+
+use { table vendor } from './vendor'
+use { table deployment } from './deployment'
+
+Table hosting_resource_kind {
+  value text [pk]
+  description text
+}
+
+records hosting_resource_kind(value, description) {
+  'physical_server', 'Physical server'
+  'virtual_machine', 'Virtual machine'
+  'cloud_tenant', 'Cloud provider tenant or organization'
+  'cloud_management_group', 'Administrative grouping of cloud subscriptions'
+  'cloud_landing_zone', 'Architectural grouping defining a governed cloud environment'
+  'cloud_subscription', 'Cloud subscription or project'
+  'resource_group', 'Logical grouping of cloud resources'
+  'identity_directory', 'Identity directory'
+  'kubernetes_cluster', 'Managed or self-hosted Kubernetes cluster'
+  'kubernetes_namespace', 'Kubernetes namespace'
+  'container_workload', 'Logical workload running on a container platform'
+  'kubernetes_pod', 'Kubernetes pod'
+  'managed_container_registry', 'Container image registry'
+  'serverless_compute', 'Serverless compute service'
+  'workflow_automation', 'Workflow orchestration and automation service'
+  'managed_ai_platform', 'Managed artificial intelligence platform'
+  'data_integration_service', 'Data integration and orchestration service'
+  'distributed_data_processing_platform', 'Distributed data processing platform'
+  'managed_relational_database', 'Managed relational database service'
+  'secrets_management_service', 'Secrets, keys and certificates management service'
+  'application_monitoring_service', 'Application monitoring and observability service'
+  'monitoring_dashboard', 'Monitoring dashboard'
+  'monitoring_alert_rule', 'Monitoring alert rule'
+  'alert_notification_group', 'Alert notification and action group'
+  'managed_metrics_service', 'Managed metrics collection and storage service'
+  'storage_account', 'Storage account or storage service boundary'
+  'storage_container', 'Logical storage container or bucket'
+  'storage_object', 'Stored object or file'
+  'saas_platform', 'Software-as-a-Service platform'
+  'saas_tenant', 'Organization-specific SaaS tenant'
+  'virtual_network', 'Virtual network'
+  'wide_area_network', 'Wide area network'
+  'private_network_connectivity', 'Private connectivity service'
+}
+
+Table hosting_resource_type {
+  id int [pk, increment]
+  name text [not null]
+  kind text [not null, ref: > hosting_resource_kind.value]
+  vendor_id int [ref: > vendor.id]
+
+  indexes {
+    (vendor_id, name) [unique]
+    kind
+  }
+}
+
+records hosting_resource_type(id, name, kind, vendor_id) {
+  1, 'Generic Physical Server', 'physical_server', null
+  2, 'Generic Virtual Machine', 'virtual_machine', null
+  3, 'Microsoft Entra Tenant', 'cloud_tenant', 4
+  4, 'Google Cloud Organization', 'cloud_tenant', 2
+  5, 'Azure Subscription', 'cloud_subscription', 4
+  6, 'Google Cloud Project', 'cloud_subscription', 2
+  7, 'Azure Resource Group', 'resource_group', 4
+  8, 'Azure Management Group', 'cloud_management_group', 4
+  9, 'Google Cloud Folder', 'cloud_management_group', 2
+  10, 'Generic Cloud Landing Zone', 'cloud_landing_zone', null
+  11, 'Azure Kubernetes Service (AKS)', 'kubernetes_cluster', 4
+  12, 'Google Kubernetes Engine (GKE)', 'kubernetes_cluster', 2
+  13, 'Kubernetes Namespace', 'kubernetes_namespace', null
+  14, 'Kubernetes Deployment', 'container_workload', null
+  15, 'Kubernetes Pod', 'kubernetes_pod', null
+  16, 'Azure Storage Account', 'storage_account', 4
+  17, 'Google Cloud Storage', 'storage_account', 2
+  18, 'Azure Blob Storage Container', 'storage_container', 4
+  19, 'Google Cloud Storage Bucket', 'storage_container', 2
+  20, 'Azure Blob Storage Object', 'storage_object', 4
+  21, 'Google Cloud Storage Object', 'storage_object', 2
+  22, 'Salesforce Sales Cloud', 'saas_platform', 6
+  23, 'Salesforce Organization', 'saas_tenant', 6
+  24, 'Azure Functions', 'serverless_compute', 4
+  25, 'Google Cloud Run Functions', 'serverless_compute', 2
+  26, 'Azure Logic Apps', 'workflow_automation', 4
+  27, 'Google Cloud Workflows', 'workflow_automation', 2
+  28, 'Azure AI Foundry', 'managed_ai_platform', 4
+  29, 'Google Vertex AI', 'managed_ai_platform', 2
+  30, 'Azure Data Factory', 'data_integration_service', 4
+  31, 'Google Cloud Data Fusion', 'data_integration_service', 2
+  32, 'Azure Databricks', 'distributed_data_processing_platform', 5
+  33, 'Databricks on Google Cloud', 'distributed_data_processing_platform', 5
+  34, 'Azure Database for PostgreSQL', 'managed_relational_database', 4
+  35, 'Google Cloud SQL for PostgreSQL', 'managed_relational_database', 2
+  36, 'Azure Key Vault', 'secrets_management_service', 4
+  37, 'Google Secret Manager', 'secrets_management_service', 2
+  38, 'Microsoft Entra ID', 'identity_directory', 4
+  39, 'Google Cloud Identity', 'identity_directory', 2
+  40, 'Azure Application Insights', 'application_monitoring_service', 4
+  41, 'Google Cloud Trace', 'application_monitoring_service', 2
+  42, 'Azure Monitor Workbooks', 'monitoring_dashboard', 4
+  43, 'Google Cloud Monitoring Dashboards', 'monitoring_dashboard', 2
+  44, 'Azure Monitor Alert Rules', 'monitoring_alert_rule', 4
+  45, 'Google Cloud Monitoring Alerting Policies', 'monitoring_alert_rule', 2
+  46, 'Azure Monitor Action Groups', 'alert_notification_group', 4
+  47, 'Google Cloud Monitoring Notification Channels', 'alert_notification_group', 2
+  48, 'Azure Monitor Managed Prometheus', 'managed_metrics_service', 4
+  49, 'Google Cloud Managed Service for Prometheus', 'managed_metrics_service', 2
+  50, 'Azure Container Registry', 'managed_container_registry', 4
+  51, 'Google Artifact Registry', 'managed_container_registry', 2
+  52, 'Azure Virtual Network (VNet)', 'virtual_network', 4
+  53, 'Google Cloud VPC Network', 'virtual_network', 2
+  54, 'Azure Virtual WAN', 'wide_area_network', 4
+  55, 'Google Cloud Network Connectivity Center', 'wide_area_network', 2
+  56, 'Azure ExpressRoute', 'private_network_connectivity', 4
+  57, 'Google Cloud Interconnect', 'private_network_connectivity', 2
+}
+
+Table hosting_resource {
+  id int [pk, increment]
+  type_id int [not null, ref: > hosting_resource_type.id]
+  name text [not null]
+  purpose text [note: 'The reason why this hosting resource exists']
+  parent_id int [ref: > hosting_resource.id, note: 'Parent resource defining the hosting hierarchy']
+
+  indexes {
+    type_id
+    parent_id
+  }
+}
+
+Table deployment_hosting_role {
+  value text [pk]
+  description text
+}
+
+records deployment_hosting_role(value, description) {
+  'runtime', 'Executes application code or workloads'
+  'database', 'Provides data persistence'
+  'storage', 'Stores files or objects'
+  'messaging', 'Provides messaging capabilities'
+  'api_management', 'Provides API management capabilities'
+  'identity', 'Provides identity and authentication capabilities'
+  'secret_management', 'Provides secrets and key management'
+  'networking', 'Provides network connectivity'
+  'container_orchestration', 'Orchestrates container workloads'
+  'integration', 'Provides data or application integration'
+  'analytics', 'Provides data processing and analytics'
+  'ai', 'Provides artificial intelligence capabilities'
+  'monitoring', 'Provides application or infrastructure monitoring'
+  'observability', 'Collects metrics, logs or traces'
+  'alerting', 'Provides alerting and notification capabilities'
+  'workflow_automation', 'Orchestrates automated workflows'
+}
+
+Table deployment_hosting_resource {
+  deployment_id int [not null, ref: > deployment.id]
+  hosting_resource_id int [not null, ref: > hosting_resource.id]
+  role text [not null, ref: > deployment_hosting_role.value]
+
+  indexes {
+    (deployment_id, hosting_resource_id, role) [pk]
+    hosting_resource_id
+  }
+}
+
+/*
+===============================================================================
+MODELING DECISIONS
+===============================================================================
+
+1. HOSTING RESOURCE
+
+A hosting_resource represents a physical, virtual, cloud or SaaS resource participating in the technical architecture.
+Hosting resources are independent of service components and deployments.
+A hosting resource has exactly one hosting_resource_type, which determines its kind and optionally its vendor.
+
+2. HOSTING RESOURCE KIND
+
+hosting_resource_kind defines the conceptual classification of a resource.
+
+Kinds are independent of cloud providers and technology vendors.
+
+The same kind can be associated with multiple hosting_resource_types from
+different vendors.
+
+The kind of a hosting resource is derived from its hosting_resource_type.
+It is not duplicated on hosting_resource.
+
+3. HOSTING RESOURCE TYPE CATALOG
+
+hosting_resource_type represents a selectable resource type in the catalog.
+
+Each type is associated with exactly one kind and optionally one vendor.
+
+A vendor is optional for generic resource types that do not represent a
+specific vendor product or service.
+
+The catalog is extensible and can contain equivalent resource types from
+different cloud providers.
+
+The catalog records provide initial examples for Azure and Google Cloud.
+Their equivalence is architectural and does not imply strict functional
+equivalence between provider services.
+
+4. HOSTING RESOURCE HIERARCHY
+
+parent_id represents a structural containment or architectural scope
+relationship between hosting resources.
+
+It can represent physical containment, logical containment, administrative
+organization or architectural grouping.
+
+It does not necessarily represent physical hosting or runtime execution.
+
+The following parent-child combinations are authorized:
+
+| Parent kind              | Child kind |
+|--------------------------|------------|
+| physical_server          | virtual_machine |
+| cloud_tenant             | cloud_management_group |
+| cloud_management_group   | cloud_management_group |
+| cloud_management_group   | cloud_landing_zone |
+| cloud_management_group   | cloud_subscription |
+| cloud_landing_zone       | cloud_subscription |
+| cloud_subscription       | resource_group |
+| cloud_subscription       | virtual_network |
+| cloud_subscription       | wide_area_network |
+| cloud_subscription       | private_network_connectivity |
+| cloud_subscription       | managed_container_registry |
+| cloud_subscription       | kubernetes_cluster |
+| cloud_subscription       | storage_account |
+| cloud_subscription       | serverless_compute |
+| cloud_subscription       | workflow_automation |
+| cloud_subscription       | managed_ai_platform |
+| cloud_subscription       | data_integration_service |
+| cloud_subscription       | distributed_data_processing_platform |
+| cloud_subscription       | managed_relational_database |
+| cloud_subscription       | secrets_management_service |
+| cloud_subscription       | application_monitoring_service |
+| cloud_subscription       | monitoring_dashboard |
+| cloud_subscription       | monitoring_alert_rule |
+| cloud_subscription       | alert_notification_group |
+| cloud_subscription       | managed_metrics_service |
+| resource_group           | virtual_network |
+| resource_group           | wide_area_network |
+| resource_group           | private_network_connectivity |
+| resource_group           | managed_container_registry |
+| resource_group           | kubernetes_cluster |
+| resource_group           | storage_account |
+| resource_group           | serverless_compute |
+| resource_group           | workflow_automation |
+| resource_group           | managed_ai_platform |
+| resource_group           | data_integration_service |
+| resource_group           | distributed_data_processing_platform |
+| resource_group           | managed_relational_database |
+| resource_group           | secrets_management_service |
+| resource_group           | application_monitoring_service |
+| resource_group           | monitoring_dashboard |
+| resource_group           | monitoring_alert_rule |
+| resource_group           | alert_notification_group |
+| resource_group           | managed_metrics_service |
+| kubernetes_cluster       | kubernetes_namespace |
+| kubernetes_namespace     | container_workload |
+| kubernetes_namespace     | kubernetes_pod |
+| container_workload       | kubernetes_pod |
+| storage_account          | storage_container |
+| storage_container        | storage_object |
+| saas_platform            | saas_tenant |
+
+The hierarchy is intentionally generic and does not attempt to reproduce
+every provider-specific organizational relationship.
+
+For example, cloud_landing_zone is an architectural concept and is not
+necessarily a native resource in the cloud provider hierarchy.
+
+The hierarchy is limited to one parent per resource. A resource cannot
+simultaneously belong to multiple parent hierarchies.
+
+5. CLOUD PROVIDER AGNOSTICISM
+
+The model does not introduce provider-specific resource kinds.
+
+Azure and Google Cloud services are represented through hosting_resource_type
+records associated with generic hosting_resource_kind values.
+
+Provider-specific identifiers and properties are not modeled at this stage.
+
+6. KUBERNETES GRANULARITY
+
+Kubernetes clusters, namespaces, workloads and pods can be represented.
+
+A container_workload represents a logical workload such as a Kubernetes
+Deployment or StatefulSet.
+
+Pods are optional and do not need to be exhaustively represented.
+
+A service component can be associated with a container_workload through
+its deployment without requiring individual pod records.
+
+7. SAAS RESOURCES
+
+A saas_platform represents a SaaS product or platform.
+
+A saas_tenant represents an organization-specific instance of that platform.
+
+A SaaS platform does not necessarily have a hosting hierarchy comparable
+to physical or cloud infrastructure.
+
+8. SERVICE COMPONENT AND DEPLOYMENT ASSOCIATION
+
+A service_component represents the architectural identity of a service.
+
+A deployment represents its operational reality.
+
+A deployment can be associated with multiple hosting resources through
+deployment_hosting_resource.
+
+A hosting resource can participate in multiple deployments.
+
+The association role describes the responsibility of the hosting resource
+within the deployment.
+
+Roles are extensible and one deployment/resource pair may have multiple
+roles.
+
+Hosting resources are not service components and must not be duplicated
+as service components merely to represent their infrastructure nature.
+
+9. DEPLOYMENT INDEPENDENCE
+
+A deployment may exist without an associated hosting resource.
+
+This allows deployments to be represented even when their hosting
+infrastructure is unknown or intentionally not modeled.
+
+===============================================================================
+INTEGRITY CONSTRAINTS
+===============================================================================
+
+1. REQUIRED ATTRIBUTES
+
+- hosting_resource_kind.value MUST NOT be null, empty or contain only whitespace
+- hosting_resource_type.name MUST NOT be null, empty or contain only whitespace
+- hosting_resource_type.kind MUST NOT be null
+- hosting_resource_type.kind MUST reference an existing hosting_resource_kind.value
+- hosting_resource_type.vendor_id MUST reference an existing vendor.id when provided
+- hosting_resource.type_id MUST NOT be null
+- hosting_resource.name MUST NOT be null, empty or contain only whitespace
+- deployment_hosting_resource.deployment_id MUST NOT be null
+- deployment_hosting_resource.hosting_resource_id MUST NOT be null
+- deployment_hosting_resource.role MUST NOT be null
+- deployment_hosting_resource.role MUST reference an existing deployment_hosting_role.value
+
+2. UNIQUENESS
+
+- hosting_resource_type.name MUST be unique within a vendor
+- hosting_resource_type.name MUST be unique among types without a vendor
+- A deployment MUST NOT have duplicate associations with the same hosting resource and role
+
+3. HOSTING RESOURCE REFERENCES
+
+- hosting_resource.type_id MUST reference an existing hosting_resource_type.id
+- hosting_resource.parent_id MUST reference an existing hosting_resource.id when provided
+- A hosting resource MUST NOT be its own parent
+- A hosting resource MUST NOT be its own ancestor
+- The hierarchy MUST NOT contain cycles
+- Parent-child relationships MUST comply with the authorized combinations defined in the MODELING DECISIONS section
+
+4. KIND AND TYPE CONSISTENCY
+
+- A hosting_resource_type.kind MUST NOT be modified after the type has been created
+- A hosting_resource.type_id MAY only be changed to another type having the same kind
+- The vendor associated with a hosting resource MUST be derived from its hosting_resource_type
+- A hosting resource MUST have exactly one hosting_resource_type
+
+5. DEPLOYMENT ASSOCIATIONS
+
+- deployment_hosting_resource.deployment_id MUST reference an existing deployment.id
+- deployment_hosting_resource.hosting_resource_id MUST reference an existing hosting_resource.id
+- deployment_hosting_resource.role MUST reference an existing deployment_hosting_role.value
+- A deployment MAY be associated with multiple hosting resources
+- A hosting resource MAY be associated with multiple deployments
+- A deployment/resource association MAY have multiple roles
+
+6. DELETION
+
+- A hosting_resource_type MUST NOT be deleted while referenced by a hosting_resource
+- A hosting_resource MUST NOT be deleted while referenced by another hosting_resource as its parent
+- A hosting_resource MUST NOT be deleted while referenced by a deployment_hosting_resource association
+- A deployment_hosting_resource association MUST be deleted when its deployment is deleted
+- A hosting_resource_kind MUST NOT be deleted while referenced by a hosting_resource_type
+- A vendor MUST NOT be deleted while referenced by a hosting_resource_type
+- A deployment_hosting_role MUST NOT be deleted while referenced by a deployment_hosting_resource association
+
+7. CONCURRENCY
+
+Concurrent operations MUST NOT allow duplicate resource types, invalid hierarchy relationships, incompatible resource types or dangling deployment associations.
+
+All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
+===============================================================================
+*/

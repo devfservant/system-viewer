@@ -57,16 +57,17 @@ The data model is split into multiple DBML files.
 Each file represents a coherent family of entities.
 
 - [system-node.dbml](./modules/system-node.dbml)
-- [depedency.dbml](./modules/dependency.dbml)
+- [dependency.dbml](./modules/dependency.dbml)
 - [capability.dbml](./modules/capability.dbml)
 - [service-component.dbml](./modules/service-component.dbml)
 - [organization.dbml](./modules/organization.dbml)
 - [deployment.dbml](./modules/deployment.dbml)
+- [hosting.dbml](./modules/hosting.dbml)
 - [healthiness.dbml](./modules/healthiness.dbml)
 - [label.dbml](./modules/label.dbml)
 - [lifecycle.dbml](./modules/lifecycle.dbml)
 - [technology.dbml](./modules/technology.dbml)
-- ...
+- [vendor.dbml](./modules/vendor.dbml)
 
 Each DBML file MUST be self-documenting and follow the same structure.
 
