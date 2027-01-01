@@ -63,6 +63,7 @@ Each file represents a coherent family of entities.
 - [organization.dbml](./modules/organization.dbml)
 - [deployment.dbml](./modules/deployment.dbml)
 - [hosting.dbml](./modules/hosting.dbml)
+- [network.dbml](./modules/network.dbml)
 - [healthiness.dbml](./modules/healthiness.dbml)
 - [label.dbml](./modules/label.dbml)
 - [lifecycle.dbml](./modules/lifecycle.dbml)

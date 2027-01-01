@@ -1,0 +1,171 @@
+/*
+===============================================================================
+NETWORK
+===============================================================================
+
+Logical representation of networks, network zones and network segments.
+Defines network hierarchy and hosting resource membership.
+*/
+
+use { table hosting_resource } from './hosting'
+
+Table network_kind {
+  value text [pk]
+  description text
+}
+
+records network_kind(value, description) {
+  'enterprise_network', 'Enterprise-wide network'
+  'network_zone', 'Logical network zone defining a security or architectural boundary'
+  'network_segment', 'Network segment grouping resources within a network zone'
+  'external_network', 'Network outside the enterprise network perimeter (e.g.: Internet)'
+}
+
+Table network {
+  id int [pk, increment]
+  kind text [not null, ref: > network_kind.value]
+  name text [not null]
+  parent_id int [ref: > network.id, note: 'Parent network defining the network hierarchy']
+
+  indexes {
+    parent_id
+    kind
+  }
+}
+
+records network(id, kind, name, parent_id) {
+  1, 'external_network', 'INTERNET', null
+  // e.g.:
+  // 2, 'enterprise_network', 'CORPORATE', null
+  // 3, 'network_zone', 'ZONE_A', 2
+  // 4, 'network_zone', 'ZONE_B', 2
+  // 5, 'network_zone', 'ZONE_C', 2
+  // 6, 'network_segment', 'ZONE_B_SUBNET_123', 4
+}
+
+Table hosting_resource_network {
+  hosting_resource_id int [not null, ref: > hosting_resource.id]
+  network_id int [not null, ref: > network.id]
+
+  indexes {
+    (hosting_resource_id, network_id) [pk]
+    network_id
+  }
+}
+
+/*
+===============================================================================
+MODELING DECISIONS
+===============================================================================
+
+1. NETWORK
+
+A network represents a logical network boundary or grouping used to describe the network context of hosting resources.
+It is independent of the underlying network infrastructure implementation.
+A network does not necessarily correspond to a physical or cloud network resource.
+
+2. NETWORK KIND
+
+network_kind defines the conceptual classification of a network.
+The following kinds are supported:
+- enterprise_network: An enterprise-wide network, such as a corporate network
+- network_zone: A logical security or architectural zone within a network
+- network_segment: A segment grouping resources within a network zone
+- external_network: A network outside the enterprise perimeter, such as Internet
+
+3. NETWORK HIERARCHY
+
+parent_id represents a hierarchical relationship between networks.
+It defines logical network organization and does not represent connectivity, routing, network peering or traffic flows.
+The following parent-child combinations are authorized:
+
+| Parent kind       | Child kind       |
+|-------------------|------------------|
+| enterprise_network | network_zone    |
+| network_zone       | network_zone     |
+| network_zone       | network_segment  |
+
+All other combinations are forbidden.
+An external_network is a standalone network and MUST NOT have a parent.
+
+4. INTERNET
+
+Internet is represented as a network instance with kind external_network.
+It is not a dedicated network kind because Internet is an instance of an external network, not a distinct classification.
+The model does not assume that associating a hosting resource with Internet means that the resource is publicly accessible.
+
+5. HOSTING RESOURCE ASSOCIATION
+
+hosting_resource_network associates hosting resources with networks.
+The association represents logical membership in a network or network zone.
+A hosting resource MAY belong to multiple networks.
+A network MAY contain multiple hosting resources.
+The association does not represent network interfaces, IP addresses, connectivity, exposure, routing or traffic flows.
+
+6. NETWORK INFRASTRUCTURE
+
+Network infrastructure resources are represented in the Hosting module.
+For example, an Azure Virtual Network is represented as a hosting_resource of kind virtual_network.
+The network module represents its architectural network context.
+A hosting resource representing network infrastructure MAY therefore be associated with a network entity.
+
+7. NETWORK GRANULARITY
+
+Network zones and segments can be represented at different levels of detail.
+A network segment does not necessarily correspond to a technical subnet or VLAN.
+The model intentionally does not require the representation of every technical network segment.
+
+8. NETWORK AND HOSTING RESOURCE INDEPENDENCE
+
+A network MAY exist without any associated hosting resource.
+A hosting resource MAY exist without any network association.
+This allows network information to be progressively documented without requiring a complete infrastructure inventory.
+
+===============================================================================
+INTEGRITY CONSTRAINTS
+===============================================================================
+
+1. REQUIRED ATTRIBUTES
+
+- network_kind.value MUST NOT be null, empty or contain only whitespace
+- network.kind MUST NOT be null
+- network.kind MUST reference an existing network_kind.value
+- network.name MUST NOT be null, empty or contain only whitespace
+- hosting_resource_network.hosting_resource_id MUST NOT be null
+- hosting_resource_network.network_id MUST NOT be null
+
+2. NETWORK REFERENCES
+
+- network.parent_id MUST reference an existing network.id when provided
+- A network MUST NOT be its own parent
+- A network MUST NOT be its own ancestor
+- The network hierarchy MUST NOT contain cycles
+- Parent-child relationships MUST comply with the authorized combinations defined in the MODELING DECISIONS section
+
+3. NETWORK KIND CONSISTENCY
+
+- network.kind MUST NOT be modified after creation
+- An external_network MUST NOT have a parent_id
+
+4. HOSTING RESOURCE ASSOCIATIONS
+
+- hosting_resource_network.hosting_resource_id MUST reference an existing hosting_resource.id
+- hosting_resource_network.network_id MUST reference an existing network.id
+- A hosting resource MUST NOT have duplicate associations with the same network
+- A hosting resource MAY be associated with multiple networks
+- A network MAY be associated with multiple hosting resources
+
+5. DELETION
+
+- A network MUST NOT be deleted while referenced as a parent by another network
+- All hosting_resource_network associations MUST be deleted when their network is deleted
+- All hosting_resource_network associations MUST be deleted when their hosting_resource is deleted
+- A network_kind MUST NOT be deleted while referenced by a network
+
+6. CONCURRENCY
+
+Concurrent operations MUST NOT allow invalid parent-child relationships, hierarchy cycles or dangling hosting resource associations.
+
+All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
+===============================================================================
+*/
