@@ -244,6 +244,5 @@ INTEGRITY CONSTRAINTS
 Concurrent operations MUST NOT allow invalid references or inconsistent domain state.
 
 All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
-
 ===============================================================================
 */

@@ -137,6 +137,5 @@ Its corresponding specialization MUST be deleted in the same atomic business ope
 Concurrent operations MUST NOT allow invalid parent-child relationships, missing or incompatible specialization records or dangling references.
 
 All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
-
 ===============================================================================
 */

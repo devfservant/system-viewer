@@ -145,4 +145,5 @@ For each System Node:
 - Lifecycle history validation and persistence MUST be performed atomically
 
 All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
+===============================================================================
 */

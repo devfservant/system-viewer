@@ -142,6 +142,5 @@ INTEGRITY CONSTRAINTS
 Concurrent operations MUST NOT create overlapping events for the same deployment and source.
 
 All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
-
 ===============================================================================
 */
