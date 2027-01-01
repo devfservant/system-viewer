@@ -12,12 +12,20 @@ Table vendor {
   name text [not null, unique]
 }
 
-records vendor(name) {
-  'Amazon'
-  'Google'
-  'Microsoft'
-  'Databricks'
-  'Salesforce'
+records vendor(id, name) {
+  1,  'Amazon'
+  2,  'Google'
+  3,  'Meta'
+  4,  'Microsoft'
+  5,  'Databricks'
+  6,  'Salesforce'
+  7,  'SAP'
+  8,  'OASIS'
+  9,  'OpenJS Foundation'
+  10, 'PostgreSQL Global Development Group'
+  11, 'Python Software Foundation'
+  12, 'Rust Foundation'
+  13, 'Vue.js core team'
 }
 
 /*
