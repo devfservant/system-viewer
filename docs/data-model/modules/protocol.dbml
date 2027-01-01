@@ -1,0 +1,78 @@
+/*
+===============================================================================
+PROTOCOL
+===============================================================================
+
+Defines the protocol reference data and their OSI layer classification.
+*/
+
+Table protocol_layer {
+  value text [pk]
+  description text
+}
+
+records protocol_layer(value, description) {
+  'physical', 'Physical transmission of raw bits over a communication medium'
+  'data_link', 'Node-to-node data transfer and physical addressing'
+  'network', 'Logical addressing and routing between networks'
+  'transport', 'End-to-end data transport, segmentation and delivery'
+  'session', 'Establishment, management and termination of communication sessions'
+  'presentation', 'Data representation, encoding, encryption and transformation'
+  'application', 'Application-level communication services and protocols'
+}
+
+Table protocol {
+  value text [pk]
+  description text
+  layer text [not null, ref: > protocol_layer.value]
+}
+
+records protocol(value, description, layer) {
+  'http', 'Hypertext Transfer Protocol', 'application'
+  'https', 'HTTP secured with TLS', 'application'
+  'soap', 'Simple Object Access Protocol', 'application'
+  'graphql', 'GraphQL API query protocol', 'application'
+  'grpc', 'High-performance remote procedure call framework', 'application'
+  'websocket', 'Full-duplex communication protocol over a persistent connection', 'application'
+  'jdbc', 'Java Database Connectivity', 'application'
+  'odbc', 'Open Database Connectivity', 'application'
+  'sql', 'Structured Query Language interface', 'application'
+  'amqp', 'Advanced Message Queuing Protocol', 'application'
+  'mqtt', 'Message Queuing Telemetry Transport', 'application'
+  'ftp', 'File Transfer Protocol', 'application'
+  'sftp', 'SSH File Transfer Protocol', 'application'
+  'smtp', 'Simple Mail Transfer Protocol', 'application'
+  'dns', 'Domain Name System protocol', 'application'
+  'tcp', 'Transmission Control Protocol', 'transport'
+  'udp', 'User Datagram Protocol', 'transport'
+
+  'sap_rfc', 'SAP Remote Function Call protocol for communication with SAP systems', 'application'
+}
+
+/*
+===============================================================================
+MODELING DECISIONS
+===============================================================================
+
+1. PROTOCOL CLASSIFICATION
+
+A protocol row represents a technical protocol, interface or communication mechanism.
+Each protocol MUST be associated with exactly one protocol_layer, representing its primary OSI layer.
+The classification is pragmatic and does not require strict OSI compliance.
+
+2. PROTOCOL LAYER
+
+protocol_layer represents the seven layers of the OSI model.
+
+===============================================================================
+INTEGRITY CONSTRAINTS
+===============================================================================
+
+1. PROTOCOL REFERENCES
+
+- protocol.layer MUST reference an existing protocol_layer.value
+- Each protocol MUST be associated with exactly one protocol_layer
+
+All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
+===============================================================================
+*/

@@ -7,6 +7,7 @@ DEPENDENCY
 Models dependencies between System Nodes, their execution characteristics and data flow direction.
 */
 
+use { table protocol } from './protocol'
 use { table system_node } from './system-node'
 
 Table dependency_kind {
@@ -53,33 +54,6 @@ records dependency_processing_mode(value, description) {
   'batch', 'Data is accumulated or grouped and processed together as a unit'
 }
 
-Table dependency_protocol {
-  value text [pk]
-  description text
-}
-
-records dependency_protocol(value, description) {
-  'http', 'Hypertext Transfer Protocol'
-  'https', 'HTTP secured with TLS'
-  'soap', 'Simple Object Access Protocol'
-  'graphql', 'GraphQL API query protocol'
-  'grpc', 'High-performance remote procedure call framework'
-  'websocket', 'Full-duplex communication protocol over a persistent connection'
-  'jdbc', 'Java Database Connectivity'
-  'odbc', 'Open Database Connectivity'
-  'sql', 'Structured Query Language interface'
-  'amqp', 'Advanced Message Queuing Protocol'
-  'mqtt', 'Message Queuing Telemetry Transport'
-  'ftp', 'File Transfer Protocol'
-  'sftp', 'SSH File Transfer Protocol'
-  'smtp', 'Simple Mail Transfer Protocol'
-  'dns', 'Domain Name System protocol'
-  'tcp', 'Transmission Control Protocol'
-  'udp', 'User Datagram Protocol'
-
-  'sap_rfc', 'SAP Remote Function Call protocol for communication with SAP systems'
-}
-
 Table dependency_data_flow_direction {
   value text [pk]
   description text
@@ -101,7 +75,7 @@ Table dependency {
   execution_trigger text [ref: > dependency_execution_trigger.value]
   communication_mode text [ref: > dependency_communication_mode.value]
   processing_mode text [ref: > dependency_processing_mode.value]
-  protocol text [ref: > dependency_protocol.value]
+  protocol text [ref: > protocol.value]
   data_flow_direction text [ref: > dependency_data_flow_direction.value]
   execution_order int [note: 'Optional execution stage within the dependent System Node']
 
@@ -148,9 +122,7 @@ The kind does not prescribe the communication protocol or execution characterist
 
 The protocol describes the technical protocol, interface or communication mechanism used to implement the dependency.
 It is optional and independent of the dependency kind.
-The protocol MUST reference an existing dependency_protocol value.
-The protocol reference is a pragmatic classification and does not imply that all values belong to the same technical abstraction level.
-When multiple protocol notions overlap, the dominant applicable notion MUST be preferred.
+The protocol MUST reference an existing protocol value.
 
 5. EXECUTION CHARACTERISTICS
 
@@ -220,7 +192,7 @@ INTEGRITY CONSTRAINTS
 
 3. DEPENDENCY PROTOCOL
 
-- protocol, when provided, MUST reference an existing dependency_protocol.value
+- protocol, when provided, MUST reference an existing protocol.value
 
 4. EXECUTION CHARACTERISTICS
 

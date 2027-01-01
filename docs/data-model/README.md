@@ -68,6 +68,7 @@ Each file represents a coherent family of entities.
 - [healthiness.dbml](./modules/healthiness.dbml)
 - [label.dbml](./modules/label.dbml)
 - [lifecycle.dbml](./modules/lifecycle.dbml)
+- [protocol.dbml](./modules/protocol.dbml)
 - [technology.dbml](./modules/technology.dbml)
 - [vendor.dbml](./modules/vendor.dbml)
 
