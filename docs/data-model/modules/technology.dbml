@@ -167,9 +167,9 @@ INTEGRITY CONSTRAINTS
 6. DELETION
 
 - A technology product MUST NOT be deleted while referenced by a technology version
-- A technology version MUST NOT be deleted while referenced by a service component
+- Deleting a technology_version MUST automatically delete all associated service_component_technology associations
 
-6. CONCURRENCY
+7. CONCURRENCY
 
 Concurrent operations MUST NOT allow duplicate technology products, technology versions or service component technology associations.
 
