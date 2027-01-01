@@ -8,24 +8,24 @@ Catalog of organizations responsible for publishing or providing products, platf
 */
 
 Table vendor {
-  id int [pk, increment]
+  id uuid [pk, default: `uuidv7()`]
   name text [not null, unique]
 }
 
-records vendor(id, name) {
-  1,  'Amazon'
-  2,  'Google'
-  3,  'Meta'
-  4,  'Microsoft'
-  5,  'Databricks'
-  6,  'Salesforce'
-  7,  'SAP'
-  8,  'OASIS'
-  9,  'OpenJS Foundation'
-  10, 'PostgreSQL Global Development Group'
-  11, 'Python Software Foundation'
-  12, 'Rust Foundation'
-  13, 'Vue.js core team'
+records vendor(name) {
+  'Amazon'
+  'Google'
+  'Meta'
+  'Microsoft'
+  'Databricks'
+  'Salesforce'
+  'SAP'
+  'OASIS'
+  'OpenJS Foundation'
+  'PostgreSQL Global Development Group'
+  'Python Software Foundation'
+  'Rust Foundation'
+  'Vue.js core team'
 }
 
 /*

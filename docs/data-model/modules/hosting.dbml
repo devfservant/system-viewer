@@ -55,7 +55,7 @@ Table hosting_resource_type {
   id int [pk, increment]
   name text [not null]
   kind text [not null, ref: > hosting_resource_kind.value]
-  vendor_id int [ref: > vendor.id]
+  vendor_id uuid [ref: > vendor.id]
 
   indexes {
     (vendor_id, name) [unique]
@@ -66,61 +66,61 @@ Table hosting_resource_type {
 records hosting_resource_type(name, kind, vendor_id) {
   'Generic Physical Server', 'physical_server', null
   'Generic Virtual Machine', 'virtual_machine', null
-  'Microsoft Entra Tenant', 'cloud_tenant', 4
-  'Google Cloud Organization', 'cloud_tenant', 2
-  'Azure Subscription', 'cloud_subscription', 4
-  'Google Cloud Project', 'cloud_subscription', 2
-  'Azure Resource Group', 'resource_group', 4
-  'Azure Management Group', 'cloud_management_group', 4
-  'Google Cloud Folder', 'cloud_management_group', 2
+  'Microsoft Entra Tenant', 'cloud_tenant', `<vendor_id("Microsoft")>`
+  'Google Cloud Organization', 'cloud_tenant', `<vendor_id("Google")>`
+  'Azure Subscription', 'cloud_subscription', `<vendor_id("Microsoft")>`
+  'Google Cloud Project', 'cloud_subscription', `<vendor_id("Google")>`
+  'Azure Resource Group', 'resource_group', `<vendor_id("Microsoft")>`
+  'Azure Management Group', 'cloud_management_group', `<vendor_id("Microsoft")>`
+  'Google Cloud Folder', 'cloud_management_group', `<vendor_id("Google")>`
   'Generic Cloud Landing Zone', 'cloud_landing_zone', null
-  'Azure Kubernetes Service (AKS)', 'kubernetes_cluster', 4
-  'Google Kubernetes Engine (GKE)', 'kubernetes_cluster', 2
+  'Azure Kubernetes Service (AKS)', 'kubernetes_cluster', `<vendor_id("Microsoft")>`
+  'Google Kubernetes Engine (GKE)', 'kubernetes_cluster', `<vendor_id("Google")>`
   'Kubernetes Namespace', 'kubernetes_namespace', null
   'Kubernetes Deployment', 'container_workload', null
   'Kubernetes Pod', 'kubernetes_pod', null
-  'Azure Storage Account', 'storage_account', 4
-  'Google Cloud Storage', 'storage_account', 2
-  'Azure Blob Storage Container', 'storage_container', 4
-  'Google Cloud Storage Bucket', 'storage_container', 2
-  'Azure Blob Storage Object', 'storage_object', 4
-  'Google Cloud Storage Object', 'storage_object', 2
-  'Salesforce Sales Cloud', 'saas_platform', 6
-  'Salesforce Organization', 'saas_tenant', 6
-  'Azure Functions', 'serverless_compute', 4
-  'Google Cloud Run Functions', 'serverless_compute', 2
-  'Azure Logic Apps', 'workflow_automation', 4
-  'Google Cloud Workflows', 'workflow_automation', 2
-  'Azure AI Foundry', 'managed_ai_platform', 4
-  'Google Vertex AI', 'managed_ai_platform', 2
-  'Azure Data Factory', 'data_integration_service', 4
-  'Google Cloud Data Fusion', 'data_integration_service', 2
-  'Azure Databricks', 'distributed_data_processing_platform', 5
-  'Databricks on Google Cloud', 'distributed_data_processing_platform', 5
-  'Azure Database for PostgreSQL', 'managed_relational_database', 4
-  'Google Cloud SQL for PostgreSQL', 'managed_relational_database', 2
-  'Azure Key Vault', 'secrets_management_service', 4
-  'Google Secret Manager', 'secrets_management_service', 2
-  'Microsoft Entra ID', 'identity_directory', 4
-  'Google Cloud Identity', 'identity_directory', 2
-  'Azure Application Insights', 'application_monitoring_service', 4
-  'Google Cloud Trace', 'application_monitoring_service', 2
-  'Azure Monitor Workbooks', 'monitoring_dashboard', 4
-  'Google Cloud Monitoring Dashboards', 'monitoring_dashboard', 2
-  'Azure Monitor Alert Rules', 'monitoring_alert_rule', 4
-  'Google Cloud Monitoring Alerting Policies', 'monitoring_alert_rule', 2
-  'Azure Monitor Action Groups', 'alert_notification_group', 4
-  'Google Cloud Monitoring Notification Channels', 'alert_notification_group', 2
-  'Azure Monitor Managed Prometheus', 'managed_metrics_service', 4
-  'Google Cloud Managed Service for Prometheus', 'managed_metrics_service', 2
-  'Azure Container Registry', 'managed_container_registry', 4
-  'Google Artifact Registry', 'managed_container_registry', 2
-  'Azure Virtual Network (VNet)', 'virtual_network', 4
-  'Google Cloud VPC Network', 'virtual_network', 2
-  'Azure Virtual WAN', 'wide_area_network', 4
-  'Google Cloud Network Connectivity Center', 'wide_area_network', 2
-  'Azure ExpressRoute', 'private_network_connectivity', 4
-  'Google Cloud Interconnect', 'private_network_connectivity', 2
+  'Azure Storage Account', 'storage_account', `<vendor_id("Microsoft")>`
+  'Google Cloud Storage', 'storage_account', `<vendor_id("Google")>`
+  'Azure Blob Storage Container', 'storage_container', `<vendor_id("Microsoft")>`
+  'Google Cloud Storage Bucket', 'storage_container', `<vendor_id("Google")>`
+  'Azure Blob Storage Object', 'storage_object', `<vendor_id("Microsoft")>`
+  'Google Cloud Storage Object', 'storage_object', `<vendor_id("Google")>`
+  'Salesforce Sales Cloud', 'saas_platform', `<vendor_id("Salesforce")>`
+  'Salesforce Organization', 'saas_tenant', `<vendor_id("Salesforce")>`
+  'Azure Functions', 'serverless_compute', `<vendor_id("Microsoft")>`
+  'Google Cloud Run Functions', 'serverless_compute', `<vendor_id("Google")>`
+  'Azure Logic Apps', 'workflow_automation', `<vendor_id("Microsoft")>`
+  'Google Cloud Workflows', 'workflow_automation', `<vendor_id("Google")>`
+  'Azure AI Foundry', 'managed_ai_platform', `<vendor_id("Microsoft")>`
+  'Google Vertex AI', 'managed_ai_platform', `<vendor_id("Google")>`
+  'Azure Data Factory', 'data_integration_service', `<vendor_id("Microsoft")>`
+  'Google Cloud Data Fusion', 'data_integration_service', `<vendor_id("Google")>`
+  'Azure Databricks', 'distributed_data_processing_platform', `<vendor_id("Databricks")>`
+  'Databricks on Google Cloud', 'distributed_data_processing_platform', `<vendor_id("Databricks")>`
+  'Azure Database for PostgreSQL', 'managed_relational_database', `<vendor_id("Microsoft")>`
+  'Google Cloud SQL for PostgreSQL', 'managed_relational_database', `<vendor_id("Google")>`
+  'Azure Key Vault', 'secrets_management_service', `<vendor_id("Microsoft")>`
+  'Google Secret Manager', 'secrets_management_service', `<vendor_id("Google")>`
+  'Microsoft Entra ID', 'identity_directory', `<vendor_id("Microsoft")>`
+  'Google Cloud Identity', 'identity_directory', `<vendor_id("Google")>`
+  'Azure Application Insights', 'application_monitoring_service', `<vendor_id("Microsoft")>`
+  'Google Cloud Trace', 'application_monitoring_service', `<vendor_id("Google")>`
+  'Azure Monitor Workbooks', 'monitoring_dashboard', `<vendor_id("Microsoft")>`
+  'Google Cloud Monitoring Dashboards', 'monitoring_dashboard', `<vendor_id("Google")>`
+  'Azure Monitor Alert Rules', 'monitoring_alert_rule', `<vendor_id("Microsoft")>`
+  'Google Cloud Monitoring Alerting Policies', 'monitoring_alert_rule', `<vendor_id("Google")>`
+  'Azure Monitor Action Groups', 'alert_notification_group', `<vendor_id("Microsoft")>`
+  'Google Cloud Monitoring Notification Channels', 'alert_notification_group', `<vendor_id("Google")>`
+  'Azure Monitor Managed Prometheus', 'managed_metrics_service', `<vendor_id("Microsoft")>`
+  'Google Cloud Managed Service for Prometheus', 'managed_metrics_service', `<vendor_id("Google")>`
+  'Azure Container Registry', 'managed_container_registry', `<vendor_id("Microsoft")>`
+  'Google Artifact Registry', 'managed_container_registry', `<vendor_id("Google")>`
+  'Azure Virtual Network (VNet)', 'virtual_network', `<vendor_id("Microsoft")>`
+  'Google Cloud VPC Network', 'virtual_network', `<vendor_id("Google")>`
+  'Azure Virtual WAN', 'wide_area_network', `<vendor_id("Microsoft")>`
+  'Google Cloud Network Connectivity Center', 'wide_area_network', `<vendor_id("Google")>`
+  'Azure ExpressRoute', 'private_network_connectivity', `<vendor_id("Microsoft")>`
+  'Google Cloud Interconnect', 'private_network_connectivity', `<vendor_id("Google")>`
 }
 
 Table hosting_resource {

@@ -41,7 +41,7 @@ Table technology_product {
   id int [pk, increment]
   name text [not null]
   type text [not null, ref: > technology_type.value]
-  vendor_id int [not null, ref: > vendor.id]
+  vendor_id uuid [not null, ref: > vendor.id]
 
   indexes {
     (name) [unique]
@@ -49,19 +49,19 @@ Table technology_product {
 }
 
 records technology_product(name, type, vendor_id) {
-  'Angular', 'framework', 2 // Google
-  'React.js', 'framework', 3 // Meta
-  'Vue.js', 'framework', 13 // Vue.js core team
-  'OData', 'data_protocol', 8 // OASIS
-  'Apex', 'programming_language', 6 // Salesforce
-  '.NET', 'runtime', 4 // Microsoft
-  'Go', 'programming_language', 2 // Google
-  'JavaScript', 'programming_language', 9 // OpenJS Foundation
-  'Node.js', 'runtime', 9 // OpenJS Foundation
-  'PostgreSQL', 'database_management_system', 10 // PostgreSQL Global Development Group
-  'Python', 'programming_language', 11 // Python Software Foundation
-  'Rust', 'programming_language', 12 // Rust Foundation
-  'TypeScript', 'programming_language', 4 // Microsoft
+  'Angular', 'framework', `<vendor_id("Google")>`
+  'React.js', 'framework', `<vendor_id("Meta")>`
+  'Vue.js', 'framework', `<vendor_id("Vue.js core team")>`
+  'OData', 'data_protocol', `<vendor_id("OASIS")>`
+  'Apex', 'programming_language', `<vendor_id("Salesforce")>`
+  '.NET', 'runtime', `<vendor_id("Microsoft")>`
+  'Go', 'programming_language', `<vendor_id("Google")>`
+  'JavaScript', 'programming_language', `<vendor_id("OpenJS Foundation")>`
+  'Node.js', 'runtime', `<vendor_id("OpenJS Foundation")>`
+  'PostgreSQL', 'database_management_system', `<vendor_id("PostgreSQL Global Development Group")>`
+  'Python', 'programming_language', `<vendor_id("Python Software Foundation")>`
+  'Rust', 'programming_language', `<vendor_id("Rust Foundation")>`
+  'TypeScript', 'programming_language', `<vendor_id("Microsoft")>`
 }
 
 Table technology_version {
