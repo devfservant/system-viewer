@@ -1,0 +1,66 @@
+
+/*
+===============================================================================
+VENDOR
+===============================================================================
+
+Catalog of organizations responsible for publishing or providing products, platforms and services.
+*/
+
+Table vendor {
+  id int [pk, increment]
+  name text [not null, unique]
+}
+
+records vendor(name) {
+  'Amazon'
+  'Google'
+  'Microsoft'
+  'Databricks'
+  'Salesforce'
+}
+
+/*
+===============================================================================
+MODELING DECISIONS
+===============================================================================
+
+1. VENDOR
+
+A vendor represents the publisher, organization or entity responsible for providing a product, platform or service.
+A vendor does not necessarily represent a commercial reseller or support provider.
+The same vendor entity can be referenced by multiple modules, including Technology and Hosting.
+
+2. VENDOR CLASSIFICATION
+
+The model intentionally does not classify vendors by their business activity or role.
+A vendor may provide software products, cloud infrastructure, SaaS platforms or other technical services.
+
+3. VENDOR IDENTITY
+
+A vendor represents an organization, not a specific product, brand offering or cloud platform.
+For example, Microsoft is a vendor, whereas Azure is a cloud platform.
+
+===============================================================================
+INTEGRITY CONSTRAINTS
+===============================================================================
+
+1. REQUIRED ATTRIBUTES
+
+- vendor.name MUST NOT be null, empty or contain only whitespace
+
+2. UNIQUENESS
+
+- vendor.name MUST be unique
+
+3. DELETION
+
+- A vendor MUST NOT be physically deleted while referenced by another entity
+
+4. CONCURRENCY
+
+Concurrent operations MUST NOT allow duplicate vendors.
+
+All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
+===============================================================================
+*/
