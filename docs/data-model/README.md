@@ -11,45 +11,9 @@ The data model is designed to be independent of the persistence implementation.
 
 ## 2. Architecture Principles
 
-### 2.1 Domain-driven integrity
+The data model follows the global modeling decisions documented in [MODELING-DECISIONS.md](./MODELING-DECISIONS.md).
 
-All integrity constraints MUST be enforced by the domain layer.
-
-The domain is the authoritative owner of:
-
-- Business rules
-- Entity relationships
-- Referential integrity
-- Uniqueness constraints
-- Hierarchical consistency
-- Temporal consistency
-- Lifecycle rules
-
-Integrity MUST NOT depend on database-specific mechanisms.
-
-### 2.2 Persistence independence
-
-SystemViewer supports multiple persistence implementations:
-
-- Relational database storage (PostgreSQL)
-- In-memory storage
-
-Both implementations MUST provide equivalent domain behavior.
-
-Persistence adapters are responsible for storing and retrieving domain data  
-while preserving the guarantees established by the domain.
-
-Database constraints MAY provide additional defensive safeguards,
-but MUST NOT replace domain validation.
-
-### 2.3 Atomicity and concurrency
-
-Domain operations MUST preserve integrity under concurrent access.
-
-Validation and persistence MUST be performed atomically.
-
-The persistence implementation MUST provide the synchronization and transaction mechanisms required  
-to guarantee this behavior.
+These decisions apply to all data model modules and MUST be respected consistently.
 
 ## 3. File Organization
 
