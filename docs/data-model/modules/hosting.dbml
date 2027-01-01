@@ -63,71 +63,70 @@ Table hosting_resource_type {
   }
 }
 
-records hosting_resource_type(id, name, kind, vendor_id) {
-  1, 'Generic Physical Server', 'physical_server', null
-  2, 'Generic Virtual Machine', 'virtual_machine', null
-  3, 'Microsoft Entra Tenant', 'cloud_tenant', 4
-  4, 'Google Cloud Organization', 'cloud_tenant', 2
-  5, 'Azure Subscription', 'cloud_subscription', 4
-  6, 'Google Cloud Project', 'cloud_subscription', 2
-  7, 'Azure Resource Group', 'resource_group', 4
-  8, 'Azure Management Group', 'cloud_management_group', 4
-  9, 'Google Cloud Folder', 'cloud_management_group', 2
-  10, 'Generic Cloud Landing Zone', 'cloud_landing_zone', null
-  11, 'Azure Kubernetes Service (AKS)', 'kubernetes_cluster', 4
-  12, 'Google Kubernetes Engine (GKE)', 'kubernetes_cluster', 2
-  13, 'Kubernetes Namespace', 'kubernetes_namespace', null
-  14, 'Kubernetes Deployment', 'container_workload', null
-  15, 'Kubernetes Pod', 'kubernetes_pod', null
-  16, 'Azure Storage Account', 'storage_account', 4
-  17, 'Google Cloud Storage', 'storage_account', 2
-  18, 'Azure Blob Storage Container', 'storage_container', 4
-  19, 'Google Cloud Storage Bucket', 'storage_container', 2
-  20, 'Azure Blob Storage Object', 'storage_object', 4
-  21, 'Google Cloud Storage Object', 'storage_object', 2
-  22, 'Salesforce Sales Cloud', 'saas_platform', 6
-  23, 'Salesforce Organization', 'saas_tenant', 6
-  24, 'Azure Functions', 'serverless_compute', 4
-  25, 'Google Cloud Run Functions', 'serverless_compute', 2
-  26, 'Azure Logic Apps', 'workflow_automation', 4
-  27, 'Google Cloud Workflows', 'workflow_automation', 2
-  28, 'Azure AI Foundry', 'managed_ai_platform', 4
-  29, 'Google Vertex AI', 'managed_ai_platform', 2
-  30, 'Azure Data Factory', 'data_integration_service', 4
-  31, 'Google Cloud Data Fusion', 'data_integration_service', 2
-  32, 'Azure Databricks', 'distributed_data_processing_platform', 5
-  33, 'Databricks on Google Cloud', 'distributed_data_processing_platform', 5
-  34, 'Azure Database for PostgreSQL', 'managed_relational_database', 4
-  35, 'Google Cloud SQL for PostgreSQL', 'managed_relational_database', 2
-  36, 'Azure Key Vault', 'secrets_management_service', 4
-  37, 'Google Secret Manager', 'secrets_management_service', 2
-  38, 'Microsoft Entra ID', 'identity_directory', 4
-  39, 'Google Cloud Identity', 'identity_directory', 2
-  40, 'Azure Application Insights', 'application_monitoring_service', 4
-  41, 'Google Cloud Trace', 'application_monitoring_service', 2
-  42, 'Azure Monitor Workbooks', 'monitoring_dashboard', 4
-  43, 'Google Cloud Monitoring Dashboards', 'monitoring_dashboard', 2
-  44, 'Azure Monitor Alert Rules', 'monitoring_alert_rule', 4
-  45, 'Google Cloud Monitoring Alerting Policies', 'monitoring_alert_rule', 2
-  46, 'Azure Monitor Action Groups', 'alert_notification_group', 4
-  47, 'Google Cloud Monitoring Notification Channels', 'alert_notification_group', 2
-  48, 'Azure Monitor Managed Prometheus', 'managed_metrics_service', 4
-  49, 'Google Cloud Managed Service for Prometheus', 'managed_metrics_service', 2
-  50, 'Azure Container Registry', 'managed_container_registry', 4
-  51, 'Google Artifact Registry', 'managed_container_registry', 2
-  52, 'Azure Virtual Network (VNet)', 'virtual_network', 4
-  53, 'Google Cloud VPC Network', 'virtual_network', 2
-  54, 'Azure Virtual WAN', 'wide_area_network', 4
-  55, 'Google Cloud Network Connectivity Center', 'wide_area_network', 2
-  56, 'Azure ExpressRoute', 'private_network_connectivity', 4
-  57, 'Google Cloud Interconnect', 'private_network_connectivity', 2
+records hosting_resource_type(name, kind, vendor_id) {
+  'Generic Physical Server', 'physical_server', null
+  'Generic Virtual Machine', 'virtual_machine', null
+  'Microsoft Entra Tenant', 'cloud_tenant', 4
+  'Google Cloud Organization', 'cloud_tenant', 2
+  'Azure Subscription', 'cloud_subscription', 4
+  'Google Cloud Project', 'cloud_subscription', 2
+  'Azure Resource Group', 'resource_group', 4
+  'Azure Management Group', 'cloud_management_group', 4
+  'Google Cloud Folder', 'cloud_management_group', 2
+  'Generic Cloud Landing Zone', 'cloud_landing_zone', null
+  'Azure Kubernetes Service (AKS)', 'kubernetes_cluster', 4
+  'Google Kubernetes Engine (GKE)', 'kubernetes_cluster', 2
+  'Kubernetes Namespace', 'kubernetes_namespace', null
+  'Kubernetes Deployment', 'container_workload', null
+  'Kubernetes Pod', 'kubernetes_pod', null
+  'Azure Storage Account', 'storage_account', 4
+  'Google Cloud Storage', 'storage_account', 2
+  'Azure Blob Storage Container', 'storage_container', 4
+  'Google Cloud Storage Bucket', 'storage_container', 2
+  'Azure Blob Storage Object', 'storage_object', 4
+  'Google Cloud Storage Object', 'storage_object', 2
+  'Salesforce Sales Cloud', 'saas_platform', 6
+  'Salesforce Organization', 'saas_tenant', 6
+  'Azure Functions', 'serverless_compute', 4
+  'Google Cloud Run Functions', 'serverless_compute', 2
+  'Azure Logic Apps', 'workflow_automation', 4
+  'Google Cloud Workflows', 'workflow_automation', 2
+  'Azure AI Foundry', 'managed_ai_platform', 4
+  'Google Vertex AI', 'managed_ai_platform', 2
+  'Azure Data Factory', 'data_integration_service', 4
+  'Google Cloud Data Fusion', 'data_integration_service', 2
+  'Azure Databricks', 'distributed_data_processing_platform', 5
+  'Databricks on Google Cloud', 'distributed_data_processing_platform', 5
+  'Azure Database for PostgreSQL', 'managed_relational_database', 4
+  'Google Cloud SQL for PostgreSQL', 'managed_relational_database', 2
+  'Azure Key Vault', 'secrets_management_service', 4
+  'Google Secret Manager', 'secrets_management_service', 2
+  'Microsoft Entra ID', 'identity_directory', 4
+  'Google Cloud Identity', 'identity_directory', 2
+  'Azure Application Insights', 'application_monitoring_service', 4
+  'Google Cloud Trace', 'application_monitoring_service', 2
+  'Azure Monitor Workbooks', 'monitoring_dashboard', 4
+  'Google Cloud Monitoring Dashboards', 'monitoring_dashboard', 2
+  'Azure Monitor Alert Rules', 'monitoring_alert_rule', 4
+  'Google Cloud Monitoring Alerting Policies', 'monitoring_alert_rule', 2
+  'Azure Monitor Action Groups', 'alert_notification_group', 4
+  'Google Cloud Monitoring Notification Channels', 'alert_notification_group', 2
+  'Azure Monitor Managed Prometheus', 'managed_metrics_service', 4
+  'Google Cloud Managed Service for Prometheus', 'managed_metrics_service', 2
+  'Azure Container Registry', 'managed_container_registry', 4
+  'Google Artifact Registry', 'managed_container_registry', 2
+  'Azure Virtual Network (VNet)', 'virtual_network', 4
+  'Google Cloud VPC Network', 'virtual_network', 2
+  'Azure Virtual WAN', 'wide_area_network', 4
+  'Google Cloud Network Connectivity Center', 'wide_area_network', 2
+  'Azure ExpressRoute', 'private_network_connectivity', 4
+  'Google Cloud Interconnect', 'private_network_connectivity', 2
 }
 
 Table hosting_resource {
   id int [pk, increment]
   type_id int [not null, ref: > hosting_resource_type.id]
   name text [not null]
-  purpose text [note: 'The reason why this hosting resource exists']
   parent_id int [ref: > hosting_resource.id, note: 'Parent resource defining the hosting hierarchy']
 
   indexes {
@@ -185,41 +184,25 @@ A hosting resource has exactly one hosting_resource_type, which determines its k
 2. HOSTING RESOURCE KIND
 
 hosting_resource_kind defines the conceptual classification of a resource.
-
 Kinds are independent of cloud providers and technology vendors.
-
-The same kind can be associated with multiple hosting_resource_types from
-different vendors.
-
+The same kind can be associated with multiple hosting_resource_types from different vendors.
 The kind of a hosting resource is derived from its hosting_resource_type.
-It is not duplicated on hosting_resource.
 
 3. HOSTING RESOURCE TYPE CATALOG
 
 hosting_resource_type represents a selectable resource type in the catalog.
-
 Each type is associated with exactly one kind and optionally one vendor.
-
-A vendor is optional for generic resource types that do not represent a
-specific vendor product or service.
-
-The catalog is extensible and can contain equivalent resource types from
-different cloud providers.
+A vendor is optional for generic resource types that do not represent a specific vendor product or service.
+The catalog is extensible and can contain equivalent resource types from different cloud providers.
 
 The catalog records provide initial examples for Azure and Google Cloud.
-Their equivalence is architectural and does not imply strict functional
-equivalence between provider services.
+Their equivalence is architectural and does not imply strict functional equivalence between provider services.
 
 4. HOSTING RESOURCE HIERARCHY
 
-parent_id represents a structural containment or architectural scope
-relationship between hosting resources.
-
-It can represent physical containment, logical containment, administrative
-organization or architectural grouping.
-
+parent_id represents a structural containment or architectural scope relationship between hosting resources.
+It can represent physical containment, logical containment, administrative organization or architectural grouping.
 It does not necessarily represent physical hosting or runtime execution.
-
 The following parent-child combinations are authorized:
 
 | Parent kind              | Child kind |
@@ -275,71 +258,43 @@ The following parent-child combinations are authorized:
 | storage_container        | storage_object |
 | saas_platform            | saas_tenant |
 
-The hierarchy is intentionally generic and does not attempt to reproduce
-every provider-specific organizational relationship.
-
-For example, cloud_landing_zone is an architectural concept and is not
-necessarily a native resource in the cloud provider hierarchy.
-
-The hierarchy is limited to one parent per resource. A resource cannot
-simultaneously belong to multiple parent hierarchies.
+The hierarchy is intentionally generic and does not attempt to reproduce every provider-specific organizational relationship.
+For example, cloud_landing_zone is an architectural concept and is not necessarily a native resource in the cloud provider hierarchy.
+The hierarchy is limited to one parent per resource; a resource cannot simultaneously belong to multiple parent hierarchies.
 
 5. CLOUD PROVIDER AGNOSTICISM
 
 The model does not introduce provider-specific resource kinds.
-
-Azure and Google Cloud services are represented through hosting_resource_type
-records associated with generic hosting_resource_kind values.
-
 Provider-specific identifiers and properties are not modeled at this stage.
 
 6. KUBERNETES GRANULARITY
 
 Kubernetes clusters, namespaces, workloads and pods can be represented.
-
-A container_workload represents a logical workload such as a Kubernetes
-Deployment or StatefulSet.
-
+A container_workload represents a logical workload such as a Kubernetes Deployment or StatefulSet.
 Pods are optional and do not need to be exhaustively represented.
-
-A service component can be associated with a container_workload through
-its deployment without requiring individual pod records.
+A service component can be associated with a container_workload through its deployment without requiring individual pod records.
 
 7. SAAS RESOURCES
 
 A saas_platform represents a SaaS product or platform.
-
 A saas_tenant represents an organization-specific instance of that platform.
-
-A SaaS platform does not necessarily have a hosting hierarchy comparable
-to physical or cloud infrastructure.
+A SaaS platform does not necessarily have a hosting hierarchy comparable to physical or cloud infrastructure.
 
 8. SERVICE COMPONENT AND DEPLOYMENT ASSOCIATION
 
 A service_component represents the architectural identity of a service.
-
 A deployment represents its operational reality.
 
-A deployment can be associated with multiple hosting resources through
-deployment_hosting_resource.
-
+A deployment can be associated with multiple hosting resources through deployment_hosting_resource.
 A hosting resource can participate in multiple deployments.
-
-The association role describes the responsibility of the hosting resource
-within the deployment.
-
-Roles are extensible and one deployment/resource pair may have multiple
-roles.
-
-Hosting resources are not service components and must not be duplicated
-as service components merely to represent their infrastructure nature.
+The association role describes the responsibility of the hosting resource within the deployment.
+Roles are extensible and one deployment/resource pair may have multiple roles.
+Hosting resources are not service components and must not be duplicated as service components merely to represent their infrastructure nature.
 
 9. DEPLOYMENT INDEPENDENCE
 
 A deployment may exist without an associated hosting resource.
-
-This allows deployments to be represented even when their hosting
-infrastructure is unknown or intentionally not modeled.
+This allows deployments to be represented even when their hosting infrastructure is unknown or intentionally not modeled.
 
 ===============================================================================
 INTEGRITY CONSTRAINTS
@@ -392,12 +347,11 @@ INTEGRITY CONSTRAINTS
 
 6. DELETION
 
+- A hosting_resource_kind MUST NOT be deleted while referenced by a hosting_resource_type
 - A hosting_resource_type MUST NOT be deleted while referenced by a hosting_resource
 - A hosting_resource MUST NOT be deleted while referenced by another hosting_resource as its parent
 - A hosting_resource MUST NOT be deleted while referenced by a deployment_hosting_resource association
 - A deployment_hosting_resource association MUST be deleted when its deployment is deleted
-- A hosting_resource_kind MUST NOT be deleted while referenced by a hosting_resource_type
-- A vendor MUST NOT be deleted while referenced by a hosting_resource_type
 - A deployment_hosting_role MUST NOT be deleted while referenced by a deployment_hosting_resource association
 
 7. CONCURRENCY
