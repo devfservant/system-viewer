@@ -61,6 +61,7 @@ Each file represents a coherent family of entities.
 - [capability.dbml](./modules/capability.dbml)
 - [service-component.dbml](./modules/service-component.dbml)
 - [organization.dbml](./modules/organization.dbml)
+- [actor.dbml](./modules/actor.dbml)
 - [deployment.dbml](./modules/deployment.dbml)
 - [hosting.dbml](./modules/hosting.dbml)
 - [network.dbml](./modules/network.dbml)

@@ -1,0 +1,63 @@
+/*
+===============================================================================
+ACTOR
+===============================================================================
+
+Defines system_actor and end_user specialization, such as organizational association.
+*/
+
+use { table organization } from './organization'
+use { table system_node } from './system-node'
+
+Table actor_details {
+  system_node_id int [pk, ref: - system_node.id]
+  organization_id int [ref: > organization.id]
+}
+
+/*
+===============================================================================
+MODELING DECISIONS
+===============================================================================
+
+1. ACTOR SPECIALIZATION
+
+A system_actor and an end_user are specialized System Nodes.
+Their specific attributes are stored in actor_details.
+
+2. ORGANIZATIONAL ASSOCIATION
+
+An actor MAY be associated with an organization.
+The association represents the organizational context of the actor.
+
+A system_actor MUST be associated with exactly one organization.
+An end_user MAY optionally be associated with exactly one organization.
+
+===============================================================================
+INTEGRITY CONSTRAINTS
+===============================================================================
+
+1. REFERENCES
+
+- actor_details.system_node_id MUST reference an existing system_node.id
+- The referenced System Node MUST have kind = 'system_actor' or 'end_user'
+- actor_details.organization_id MUST reference an existing organization.id, when provided
+- Every system_actor and end_user MUST have exactly one corresponding actor_details record, as defined by the System Node specialization rules
+
+2. ORGANIZATIONAL ASSOCIATION
+
+- A system_actor MUST have an organization association
+- An end_user MAY optionally have an organization association
+- An actor MUST NOT be associated with more than one organization
+
+3. DELETION
+
+- An actor_details record MUST NOT be deleted independently of its corresponding System Node.
+- An actor_details record MUST NOT remain after its referenced organization has been deleted.
+
+4. CONCURRENCY
+
+Concurrent operations MUST NOT create missing or incompatible specialization records or invalid organizational associations.
+
+All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
+===============================================================================
+*/
