@@ -17,12 +17,11 @@ Table label_category {
 records label_category(value, description) {
   'project', 'Label used to categorize projects'
   'product', 'Label used to categorize products'
-  'detailed view', 'Label used to identify detailed views'
-  'simplified view', 'Label used to identify simplified views'
+  'level-of-detail', 'Label used to categorize detailed/simplified views'
 }
 
 Table label {
-  id int [pk, increment]
+  id uuid [pk, default: `uuidv7()`]
   name text [not null]
   category text [not null, ref: > label_category.value]
 
@@ -31,9 +30,14 @@ Table label {
   }
 }
 
+records label(name, category) {
+  'detailed view', 'level-of-detail'
+  'simplified view', 'level-of-detail'
+}
+
 Table system_node_label {
-  system_node_id int [not null, ref: > system_node.id]
-  label_id int [not null, ref: > label.id]
+  system_node_id uuid [not null, ref: > system_node.id]
+  label_id uuid [not null, ref: > label.id]
 
   indexes {
     (system_node_id, label_id) [pk]
@@ -42,8 +46,8 @@ Table system_node_label {
 }
 
 Table dependency_label {
-  dependency_id int [not null, ref: > dependency.id]
-  label_id int [not null, ref: > label.id]
+  dependency_id uuid [not null, ref: > dependency.id]
+  label_id uuid [not null, ref: > label.id]
 
   indexes {
     (dependency_id, label_id) [pk]

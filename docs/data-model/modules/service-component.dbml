@@ -37,7 +37,7 @@ records service_component_nature(value, description) {
 }
 
 Table service_component_details {
-  system_node_id int [pk, ref: - system_node.id]
+  system_node_id uuid [pk, ref: - system_node.id]
   nature text [not null, ref: > service_component_nature.value]
 }
 
@@ -55,8 +55,8 @@ records service_component_ownership_type(value, description) {
 }
 
 Table service_component_ownership {
-  service_component_id int [not null, ref: > service_component_details.system_node_id]
-  organization_id int [not null, ref: > organization.id]
+  service_component_id uuid [not null, ref: > service_component_details.system_node_id]
+  organization_id uuid [not null, ref: > organization.id]
   ownership_type text [not null, ref: > service_component_ownership_type.value]
 
   indexes {

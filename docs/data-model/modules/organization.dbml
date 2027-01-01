@@ -23,10 +23,10 @@ records organization_level(value, sort_order, description) {
 }
 
 Table organization {
-  id int [pk, increment]
+  id uuid [pk, default: `uuidv7()`]
   name text [not null]
   level text [not null, ref: > organization_level.value]
-  parent_id int [ref: > organization.id]
+  parent_id uuid [ref: > organization.id]
 
   indexes {
     parent_id

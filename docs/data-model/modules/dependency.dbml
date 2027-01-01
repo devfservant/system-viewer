@@ -65,9 +65,9 @@ records dependency_data_flow_direction(value, description) {
 }
 
 Table dependency {
-  id int [pk, increment]
-  dependent_node_id int [not null, ref: > system_node.id, note: 'System Node depending on the provider']
-  provider_node_id int [not null, ref: > system_node.id, note: 'System Node providing the dependency']
+  id uuid [pk, default: `uuidv7()`]
+  dependent_node_id uuid [not null, ref: > system_node.id, note: 'System Node depending on the provider']
+  provider_node_id uuid [not null, ref: > system_node.id, note: 'System Node providing the dependency']
   name text [not null]
   description text
   kind text [not null, ref: > dependency_kind.value]

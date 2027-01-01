@@ -22,11 +22,11 @@ records system_node_kind(value, description) {
 }
 
 Table system_node {
-  id int [pk, increment]
+  id uuid [pk, default: `uuidv7()`]
   kind text [not null, ref: > system_node_kind.value]
   name text [not null]
   purpose text [note: 'The reason why this system node exists']
-  parent_id int [ref: > system_node.id, note: 'Parent node defining the membership relationship']
+  parent_id uuid [ref: > system_node.id, note: 'Parent node defining the membership relationship']
 
   indexes {
     parent_id

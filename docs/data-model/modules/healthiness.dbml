@@ -35,8 +35,8 @@ records health_period_event_source(value, description) {
 }
 
 Table health_period_event {
-  id int [pk, increment]
-  deployment_id int [not null, ref: > deployment.id]
+  id int [pk, increment] // no need to port this entity for import/export, let's keep using int over uuid
+  deployment_id uuid [not null, ref: > deployment.id]
   status text [not null, ref: > healthiness_status.value]
   details text [note: 'Reasons why the deployment instance is degraded or unhealthy']
   source text [not null, ref: > health_period_event_source.value]

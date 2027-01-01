@@ -23,7 +23,7 @@ records capability_nature(value, description) {
 }
 
 Table capability_details {
-  system_node_id int [pk, ref: - system_node.id]
+  system_node_id uuid [pk, ref: - system_node.id]
   nature text [not null, ref: > capability_nature.value]
   details text [note: 'Complementary information about the nature and characteristics of the capability. MUST NOT contain sensitive information']
   file_reference text [note: 'Reference to the file asset. Mandatory when nature is file_asset']

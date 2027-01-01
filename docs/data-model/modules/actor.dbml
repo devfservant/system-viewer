@@ -10,8 +10,8 @@ use { table organization } from './organization'
 use { table system_node } from './system-node'
 
 Table actor_details {
-  system_node_id int [pk, ref: - system_node.id]
-  organization_id int [ref: > organization.id]
+  system_node_id uuid [pk, ref: - system_node.id]
+  organization_id uuid [ref: > organization.id]
 }
 
 /*

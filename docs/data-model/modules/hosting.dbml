@@ -52,7 +52,7 @@ records hosting_resource_kind(value, description) {
 }
 
 Table hosting_resource_type {
-  id int [pk, increment]
+  id uuid [pk, default: `uuidv7()`]
   name text [not null]
   kind text [not null, ref: > hosting_resource_kind.value]
   vendor_id uuid [ref: > vendor.id]
@@ -124,10 +124,10 @@ records hosting_resource_type(name, kind, vendor_id) {
 }
 
 Table hosting_resource {
-  id int [pk, increment]
-  type_id int [not null, ref: > hosting_resource_type.id]
+  id uuid [pk, default: `uuidv7()`]
+  type_id uuid [not null, ref: > hosting_resource_type.id]
   name text [not null]
-  parent_id int [ref: > hosting_resource.id, note: 'Parent resource defining the hosting hierarchy']
+  parent_id uuid [ref: > hosting_resource.id, note: 'Parent resource defining the hosting hierarchy']
 
   indexes {
     type_id
@@ -160,8 +160,8 @@ records deployment_hosting_role(value, description) {
 }
 
 Table deployment_hosting_resource {
-  deployment_id int [not null, ref: > deployment.id]
-  hosting_resource_id int [not null, ref: > hosting_resource.id]
+  deployment_id uuid [not null, ref: > deployment.id]
+  hosting_resource_id uuid [not null, ref: > hosting_resource.id]
   role text [not null, ref: > deployment_hosting_role.value]
 
   indexes {

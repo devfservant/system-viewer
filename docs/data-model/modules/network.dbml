@@ -22,10 +22,10 @@ records network_kind(value, description) {
 }
 
 Table network {
-  id int [pk, increment]
+  id uuid [pk, default: `uuidv7()`]
   kind text [not null, ref: > network_kind.value]
   name text [not null]
-  parent_id int [ref: > network.id, note: 'Parent network defining the network hierarchy']
+  parent_id uuid [ref: > network.id, note: 'Parent network defining the network hierarchy']
 
   indexes {
     parent_id
@@ -44,8 +44,8 @@ records network(id, kind, name, parent_id) {
 }
 
 Table hosting_resource_network {
-  hosting_resource_id int [not null, ref: > hosting_resource.id]
-  network_id int [not null, ref: > network.id]
+  hosting_resource_id uuid [not null, ref: > hosting_resource.id]
+  network_id uuid [not null, ref: > network.id]
 
   indexes {
     (hosting_resource_id, network_id) [pk]
