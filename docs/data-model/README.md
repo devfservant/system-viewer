@@ -13,28 +13,22 @@ The data model is designed to be independent of the persistence implementation.
 
 The data model follows the global modeling decisions documented in [MODELING-DECISIONS.md](./MODELING-DECISIONS.md).
 
-These decisions apply to all data model modules and MUST be respected consistently.
+These decisions are normative and apply to all data model modules.
 
 ## 3. File Organization
 
-The data model is split into multiple DBML files.  
-Each file represents a coherent family of entities.
+The data model documentation is organized as follows:
+
+- [AGENTS.md](./AGENTS.md) — Normative guidelines for AI agents
+- [MODELING-DECISIONS.md](./MODELING-DECISIONS.md) — Normative global modeling decisions
+- `modules/` — DBML modules containing local normative modeling decisions and integrity constraints
+- [ROADMAP.md](./ROADMAP.md) — Prospective evolutions and open topics
+
+Each `modules/` DBML file represents a coherent family of entities:
 
 - [system-node.dbml](./modules/system-node.dbml)
 - [dependency.dbml](./modules/dependency.dbml)
-- [capability.dbml](./modules/capability.dbml)
-- [service-component.dbml](./modules/service-component.dbml)
-- [organization.dbml](./modules/organization.dbml)
-- [actor.dbml](./modules/actor.dbml)
-- [deployment.dbml](./modules/deployment.dbml)
-- [hosting.dbml](./modules/hosting.dbml)
-- [network.dbml](./modules/network.dbml)
-- [healthiness.dbml](./modules/healthiness.dbml)
-- [label.dbml](./modules/label.dbml)
-- [lifecycle.dbml](./modules/lifecycle.dbml)
-- [protocol.dbml](./modules/protocol.dbml)
-- [technology.dbml](./modules/technology.dbml)
-- [vendor.dbml](./modules/vendor.dbml)
+- ...
 
 Each DBML file MUST be self-documenting and follow the same structure.
 
@@ -69,27 +63,7 @@ Changes affecting relationships with other entity families MUST also be reviewed
 
 ## 7. AI Agent Guidelines
 
-AI agents working on the data model MUST follow the project's root `AGENTS.md` instructions.  
-The following guidelines complement those instructions and apply specifically to data modeling activities.
+AI agents working on the data model MUST follow:
 
-AI agents working on the data model MUST:
-
-- Read this README before modifying any model
-- Review all the DBML files and their documented modeling decisions
-- Respect accepted modeling decisions and never modify validated decisions without prior approval
-- Respect all integrity constraints
-- Avoid introducing persistence-specific business rules
-- Preserve conceptual consistency and avoid duplicating concepts, attributes or constraints
-- Respect entity family boundaries and avoid unnecessary coupling
-- Explicitly identify cross-family impacts
-- Consider documented future requirements without introducing speculative complexity
-- Keep modeling documentation synchronized with the model
-
-When proposing changes, agents MUST:
-
-- Explain the problem and the proposed changes
-- Identify impacts on the existing model, including related entities, relationships, constraints and modeling decisions
-- Present relevant alternatives and trade-offs when significant design choices are involved
-- Provide recommendations before suggesting implementation
-
-When a modeling ambiguity or significant design issue is identified, agents MUST explicitly raise it rather than silently making assumptions
+- The repository-level [AGENTS.md](../../AGENTS.md)
+- The data model specific guidelines defined in [AGENTS.md](./AGENTS.md)
