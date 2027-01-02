@@ -19,6 +19,7 @@ These decisions are normative and apply to all data model modules.
 
 The data model documentation is organized as follows:
 
+- [OVERVIEW.md](./OVERVIEW.md) — Informative conceptual overview of the data model
 - [AGENTS.md](./AGENTS.md) — Normative guidelines for AI agents
 - [MODELING-DECISIONS.md](./MODELING-DECISIONS.md) — Normative global modeling decisions
 - `modules/` — DBML modules containing local normative modeling decisions and integrity constraints
@@ -30,6 +31,7 @@ Each `modules/` DBML file represents a coherent family of entities:
 - [dependency.dbml](./modules/dependency.dbml)
 - ...
 
+The [Data Model Overview](./OVERVIEW.md) provides an introduction to the conceptual model and a catalog of all DBML modules.  
 Each DBML file MUST be self-documenting and follow the same structure.
 
 ## 4. DBML File Structure

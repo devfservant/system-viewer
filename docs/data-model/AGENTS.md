@@ -15,6 +15,7 @@ Before working on the data model, agents MUST consult:
 - The repository-level `AGENTS.md`
 - This document
 - `README.md` in this directory
+- `OVERVIEW.md`
 - `MODELING-DECISIONS.md`
 - `ROADMAP.md`
 - All relevant DBML modules, including their Modeling Decisions and Integrity Constraints
@@ -51,6 +52,14 @@ Roadmap items are prospective and MUST NOT be interpreted as approved modeling d
 Agents MUST NOT implement roadmap items without explicit approval.
 
 When a roadmap item is addressed and approved, the corresponding normative documentation MUST be updated.
+
+### 3.3 Informative Documentation
+
+`OVERVIEW.md` provides a conceptual introduction to the data model and its main entity families.
+
+It is informative and MUST NOT be considered a source of normative modeling decisions or integrity constraints.
+
+In case of inconsistency, normative documentation always takes precedence.
 
 ## 4. Modeling Governance
 

@@ -1,0 +1,499 @@
+
+Project system_viewer {
+  database_type: 'PostgreSQL'
+  Note: 'Consolidated data model — source commit 43451b8844464b57c88306c6e719d32886551576ad0d5af69c285f5b799016d'
+}
+
+// =============================================================================
+// SYSTEM NODE
+// =============================================================================
+
+TableGroup system_node {
+  system_node_kind
+  system_node
+}
+
+Table system_node_kind {
+  value text [pk]
+  description text
+}
+
+Table system_node {
+  id uuid [pk, default: `uuidv7()`]
+  kind text [not null, ref: > system_node_kind.value]
+  name text [not null]
+  purpose text
+  parent_id uuid [ref: > system_node.id]
+
+  indexes {
+    parent_id
+    kind
+  }
+}
+
+// =============================================================================
+// CAPABILITY
+// =============================================================================
+
+TableGroup capability {
+  capability_nature
+  capability_details
+}
+
+Table capability_nature {
+  value text [pk]
+  description text
+}
+
+Table capability_details {
+  system_node_id uuid [pk, ref: - system_node.id]
+  nature text [not null, ref: > capability_nature.value]
+  details text
+  file_reference text
+  secret_reference text
+  expiration_date date
+  scheduling text
+}
+
+// =============================================================================
+// SERVICE COMPONENT
+// =============================================================================
+
+TableGroup service_component {
+  service_component_nature
+  service_component_details
+  service_component_ownership_type
+  service_component_ownership
+}
+
+Table service_component_nature {
+  value text [pk]
+  description text
+}
+
+Table service_component_details {
+  system_node_id uuid [pk, ref: - system_node.id]
+  nature text [not null, ref: > service_component_nature.value]
+}
+
+Table service_component_ownership_type {
+  value text [pk]
+  description text
+}
+
+Table service_component_ownership {
+  service_component_id uuid [not null, ref: > service_component_details.system_node_id]
+  organization_id uuid [not null, ref: > organization.id]
+  ownership_type text [not null, ref: > service_component_ownership_type.value]
+
+  indexes {
+    (service_component_id, ownership_type) [pk]
+    organization_id
+  }
+}
+
+// =============================================================================
+// ACTOR
+// =============================================================================
+
+TableGroup actor {
+  actor_details
+}
+
+Table actor_details {
+  system_node_id uuid [pk, ref: - system_node.id]
+  organization_id uuid [ref: > organization.id]
+}
+
+// =============================================================================
+// ORGANIZATION
+// =============================================================================
+
+TableGroup organization {
+  organization_level
+  organization
+}
+
+Table organization_level {
+  value text [pk]
+  sort_order int [not null, unique]
+  description text
+}
+
+Table organization {
+  id uuid [pk, default: `uuidv7()`]
+  name text [not null]
+  level text [not null, ref: > organization_level.value]
+  parent_id uuid [ref: > organization.id]
+
+  indexes {
+    parent_id
+    level
+    (name, parent_id) [unique]
+  }
+}
+
+// =============================================================================
+// DEPENDENCY
+// =============================================================================
+
+TableGroup dependency {
+  dependency_kind
+  dependency_execution_trigger
+  dependency_communication_mode
+  dependency_processing_mode
+  dependency_data_flow_direction
+  dependency
+}
+
+Table dependency_kind {
+  value text [pk]
+  description text
+}
+
+Table dependency_execution_trigger {
+  value text [pk]
+  description text
+}
+
+Table dependency_communication_mode {
+  value text [pk]
+  description text
+}
+
+Table dependency_processing_mode {
+  value text [pk]
+  description text
+}
+
+Table dependency_data_flow_direction {
+  value text [pk]
+  description text
+}
+
+Table dependency {
+  id uuid [pk, default: `uuidv7()`]
+  dependent_node_id uuid [not null, ref: > system_node.id]
+  provider_node_id uuid [not null, ref: > system_node.id]
+  name text [not null]
+  description text
+  kind text [not null, ref: > dependency_kind.value]
+  execution_trigger text [ref: > dependency_execution_trigger.value]
+  communication_mode text [ref: > dependency_communication_mode.value]
+  processing_mode text [ref: > dependency_processing_mode.value]
+  protocol text [ref: > protocol.value]
+  data_flow_direction text [ref: > dependency_data_flow_direction.value]
+  execution_order int
+
+  indexes {
+    dependent_node_id
+    provider_node_id
+    kind
+    (dependent_node_id, execution_order)
+  }
+}
+
+// =============================================================================
+// PROTOCOL
+// =============================================================================
+
+TableGroup protocol {
+  protocol_layer
+  protocol
+}
+
+Table protocol_layer {
+  value text [pk]
+  description text
+}
+
+Table protocol {
+  value text [pk]
+  description text
+  layer text [not null, ref: > protocol_layer.value]
+}
+
+// =============================================================================
+// DEPLOYMENT
+// =============================================================================
+
+TableGroup deployment {
+  deployment_environment
+  deployment
+}
+
+Table deployment_environment {
+  value text [pk]
+  description text
+}
+
+Table deployment {
+  id uuid [pk, default: `uuidv7()`]
+  service_component_id uuid [not null, ref: > service_component_details.system_node_id]
+  environment text [not null, ref: > deployment_environment.value]
+}
+
+// =============================================================================
+// HEALTHINESS
+// =============================================================================
+
+TableGroup healthiness {
+  healthiness_status
+  health_period_event_source
+  health_period_event
+}
+
+Table healthiness_status {
+  value text [pk]
+  description text
+}
+
+Table health_period_event_source {
+  value text [pk]
+  description text
+}
+
+Table health_period_event {
+  id int [pk, increment]
+  deployment_id uuid [not null, ref: > deployment.id]
+  status text [not null, ref: > healthiness_status.value]
+  details text
+  source text [not null, ref: > health_period_event_source.value]
+  start_datetime timestamptz [not null]
+  end_datetime timestamptz
+
+  indexes {
+    deployment_id
+    source
+    (deployment_id, source, start_datetime)
+  }
+}
+
+// =============================================================================
+// LIFECYCLE
+// =============================================================================
+
+TableGroup lifecycle {
+  lifecycle_status
+  lifecycle_event
+}
+
+Table lifecycle_status {
+  value text [pk]
+  sort_order int [not null, unique]
+  description text
+}
+
+Table lifecycle_event {
+  id uuid [pk, default: `uuidv7()`]
+  system_node_id uuid [not null, ref: > system_node.id]
+  status text [not null, ref: > lifecycle_status.value]
+  date date [not null]
+
+  indexes {
+    system_node_id
+    (system_node_id, date) [unique]
+    (system_node_id, status) [unique]
+  }
+}
+
+// =============================================================================
+// TECHNOLOGY
+// =============================================================================
+
+TableGroup technology {
+  technology_type
+  technology_product
+  technology_version
+  service_component_technology
+}
+
+Table technology_type {
+  value text [pk]
+  description text
+}
+
+Table technology_product {
+  id uuid [pk, default: `uuidv7()`]
+  name text [not null]
+  type text [not null, ref: > technology_type.value]
+  vendor_id uuid [not null, ref: > vendor.id]
+
+  indexes {
+    name [unique]
+  }
+}
+
+Table technology_version {
+  id uuid [pk, default: `uuidv7()`]
+  technology_product_id uuid [not null, ref: > technology_product.id]
+  version text [not null]
+  release_date date
+  end_of_support_date date
+
+  indexes {
+    (technology_product_id, version) [unique]
+  }
+}
+
+Table service_component_technology {
+  system_node_id uuid [not null, ref: > service_component_details.system_node_id]
+  technology_version_id uuid [not null, ref: > technology_version.id]
+
+  indexes {
+    (system_node_id, technology_version_id) [pk]
+  }
+}
+
+// =============================================================================
+// VENDOR
+// =============================================================================
+
+TableGroup vendor {
+  vendor
+}
+
+Table vendor {
+  id uuid [pk, default: `uuidv7()`]
+  name text [not null, unique]
+}
+
+// =============================================================================
+// HOSTING
+// =============================================================================
+
+TableGroup hosting {
+  hosting_resource_kind
+  hosting_resource_type
+  hosting_resource
+  deployment_hosting_role
+  deployment_hosting_resource
+}
+
+Table hosting_resource_kind {
+  value text [pk]
+  description text
+}
+
+Table hosting_resource_type {
+  id uuid [pk, default: `uuidv7()`]
+  name text [not null]
+  kind text [not null, ref: > hosting_resource_kind.value]
+  vendor_id uuid [ref: > vendor.id]
+
+  indexes {
+    (vendor_id, name) [unique]
+    kind
+  }
+}
+
+Table hosting_resource {
+  id uuid [pk, default: `uuidv7()`]
+  type_id uuid [not null, ref: > hosting_resource_type.id]
+  name text [not null]
+  parent_id uuid [ref: > hosting_resource.id]
+
+  indexes {
+    type_id
+    parent_id
+  }
+}
+
+Table deployment_hosting_role {
+  value text [pk]
+  description text
+}
+
+Table deployment_hosting_resource {
+  deployment_id uuid [not null, ref: > deployment.id]
+  hosting_resource_id uuid [not null, ref: > hosting_resource.id]
+  role text [not null, ref: > deployment_hosting_role.value]
+
+  indexes {
+    (deployment_id, hosting_resource_id, role) [pk]
+    hosting_resource_id
+  }
+}
+
+// =============================================================================
+// NETWORK
+// =============================================================================
+
+TableGroup network {
+  network_kind
+  network
+  hosting_resource_network
+}
+
+Table network_kind {
+  value text [pk]
+  description text
+}
+
+Table network {
+  id uuid [pk, default: `uuidv7()`]
+  kind text [not null, ref: > network_kind.value]
+  name text [not null]
+  parent_id uuid [ref: > network.id]
+
+  indexes {
+    parent_id
+    kind
+  }
+}
+
+Table hosting_resource_network {
+  hosting_resource_id uuid [not null, ref: > hosting_resource.id]
+  network_id uuid [not null, ref: > network.id]
+
+  indexes {
+    (hosting_resource_id, network_id) [pk]
+    network_id
+  }
+}
+
+// =============================================================================
+// LABEL
+// =============================================================================
+
+TableGroup label {
+  label_category
+  label
+  system_node_label
+  dependency_label
+}
+
+Table label_category {
+  value text [pk]
+  description text
+}
+
+Table label {
+  id uuid [pk, default: `uuidv7()`]
+  name text [not null]
+  category text [not null, ref: > label_category.value]
+
+  indexes {
+    (name, category) [unique]
+  }
+}
+
+Table system_node_label {
+  system_node_id uuid [not null, ref: > system_node.id]
+  label_id uuid [not null, ref: > label.id]
+
+  indexes {
+    (system_node_id, label_id) [pk]
+    label_id
+  }
+}
+
+Table dependency_label {
+  dependency_id uuid [not null, ref: > dependency.id]
+  label_id uuid [not null, ref: > label.id]
+
+  indexes {
+    (dependency_id, label_id) [pk]
+    label_id
+  }
+}

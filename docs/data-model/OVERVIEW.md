@@ -1,175 +1,214 @@
+
 # Data Model Overview
 
 ## 1. Purpose
 
-The System Viewer data model provides a structured representation of an enterprise information system, from business capabilities to underlying technical infrastructure.
+The SystemViewer data model provides a structured representation of an enterprise information system and its business, application and technical architecture.
 
-It supports:
-- Enterprise and solution architecture documentation
-- Application and technology mapping
-- Deployment and hosting representation
-- Network architecture visualization
-- Dependency and impact analysis
+It covers:
+- Business and technical capabilities
+- Application building blocks and their dependencies
+- Actors and organizational structures
+- Operational deployments and health
+- Technologies, hosting resources and networks
 
-## 2. Architectural levels
+The model is designed to support architecture documentation, visualization, dependency analysis and impact assessment.
 
-The model separates five main architectural concerns:
+## 2. Conceptual Model
 
-| Level | Main entities | Responsibility |
-|---|---|---|
-| Business | System Node, Capability | Represent the information system and what it provides |
-| Application | Service Component, Service Component Group | Represent its logical and technical building blocks |
-| Operational | Deployment | Represent operational realizations of Service Components |
-| Technology | Technology Product, Technology Version | Describe the technologies used by Service Components |
-| Infrastructure | Hosting Resource, Network | Represent hosting infrastructure and network context |
+The data model is organized around several interconnected architectural domains.
 
-## 3. Key modeling principles
+### 2.1 System Structure
 
-### Separation of concerns
+System Nodes provide the common foundation for the functional and technical building blocks of the information system.
 
-- A Capability describes what the system provides
-- A Service Component describes how it is technically implemented
-- A Deployment represents an operational realization of a Service Component
-- A Hosting Resource represents the infrastructure supporting a Deployment
-- A Network represents a logical network boundary or zone
+They include:
+- Capabilities and Capability Groups
+- Service Components and Service Component Groups
+- System Actors and End Users
 
-Hosting Resources and Networks are not System Nodes or Service Components.
+Capabilities represent sufficiently granular functional or technical capabilities associated with a single Service Component.
 
-### Reusable infrastructure
+Service Components represent the logical and technical building blocks of the information system.
 
-Hosting Resources are independent entities and can be shared by multiple Deployments.
+Actors represent the human or organizational entities that interact with or enable capabilities.
 
-The `deployment_hosting_resource` association describes the role of each Hosting Resource within a Deployment, such as `runtime`, `database`, `storage` or `monitoring`.
+### 2.2 Relationships and Dependencies
 
-Shared resources must not be duplicated simply because several Deployments use them.
+The model distinguishes between structural membership and dependencies.
 
-### Technology independence
+System Node hierarchies organize architectural elements through membership relationships.
 
-Technology Products are classified through Technology Types and associated with Vendors.
+Dependencies represent relationships between System Nodes, describing how they rely on or interact with each other.
 
-Technology Versions are associated with Service Components through `service_component_technology`.
+Dependencies can be characterized by:
+- Dependency kind
+- Protocol
+- Execution order
+- Additional metadata and labels
 
-This represents the theoretical technology stack, not necessarily the actual runtime inventory.
+### 2.3 Organization and Ownership
 
-### Cloud-provider independence
+Organizations represent the organizational structure associated with the information system.
 
-Hosting Resource Kinds define generic resource classifications.
+They can be associated with actors and Service Components, providing organizational context and ownership information.
 
-Hosting Resource Types represent concrete provider-specific products or services.
+### 2.4 Operational Architecture
 
-For example, Azure Kubernetes Service and Google Kubernetes Engine share the `kubernetes_cluster` kind while retaining distinct resource types and vendors.
+Service Components can have one or more Deployments representing their operational realizations.
 
-### Independent hierarchies
+Deployments are associated with Hosting Resources that represent the physical, virtual, cloud or SaaS resources participating in the technical architecture.
 
-Two distinct hierarchies are maintained:
+Hosting Resources can be organized hierarchically and associated with logical Networks.
 
-- `hosting_resource.parent_id`: physical, logical, administrative or architectural resource organization
-- `network.parent_id`: logical network organization
+### 2.5 Technology Architecture
 
-The `hosting_resource_network` association connects Hosting Resources to their logical network context.
+The Technology domain describes the technologies used by Service Components.
 
-### Controlled granularity
+It distinguishes:
+- Technology Types
+- Technology Products
+- Technology Versions
+- Vendors
 
-The model supports both architectural resources and detailed technical resources without requiring exhaustive inventories.
+The technology stack represents the theoretical technologies associated with a Service Component, rather than an exhaustive inventory of deployed runtime technologies.
 
-For example, Kubernetes Pods can be represented, but individual Pods do not need to be documented.
+### 2.6 Operational Health and Lifecycle
 
-### Domain integrity
+The model captures two distinct dimensions of status:
 
-All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
+- Lifecycle: the evolution of a System Node throughout its lifecycle
+- Healthiness: the operational health history of Deployments
 
-## 4. Entity relationship overview
+Health information can be used to identify potentially impacted Service Components and Capabilities through the dependency graph.
+
+### 2.7 Classification and Metadata
+
+Labels provide a flexible classification mechanism for System Nodes and Dependencies.
+
+They support categorization and filtering without introducing additional domain-specific attributes into the entities themselves.
+
+## 3. Conceptual Relationships
+
+The following diagram provides a high-level view of the main entities and their relationships.
 
 ```mermaid
 flowchart TB
-    subgraph BUSINESS["Business"]
+    subgraph STRUCTURE["System Structure"]
         SN["System Node"]
         CAP["Capability"]
-    end
-
-    subgraph APPLICATION["Application"]
+        CAPG["Capability Group"]
         SC["Service Component"]
         SCG["Service Component Group"]
+        ACT["System Actor / End User"]
+
+        SN --> CAP
+        SN --> SC
+        SN --> ACT
+        CAPG --> CAP
+        SC --> CAP
+        SC --> CAPG
+        SCG --> SC
     end
 
-    subgraph OPERATIONAL["Operational"]
-        DEP["Deployment"]
+    subgraph ORGANIZATION["Organization"]
+        ORG["Organization"]
+        ORG --> ACT
+        ORG --> SC
+    end
+
+    subgraph RELATIONSHIPS["Relationships"]
+        DEP["Dependency"]
+        PROT["Protocol"]
+        SN --> DEP
+        DEP --> SN
+        DEP --> PROT
+    end
+
+    subgraph OPERATIONS["Operational Architecture"]
+        DEPLOY["Deployment"]
+        HEALTH["Healthiness"]
+        SC --> DEPLOY
+        DEPLOY --> HEALTH
     end
 
     subgraph TECHNOLOGY["Technology"]
-        SCT["Service Component Technology"]
-        TV["Technology Version"]
-        TP["Technology Product"]
-        TT["Technology Type"]
-        V["Vendor"]
+        TECH["Technology Stack"]
+        VENDOR["Vendor"]
+        SC --> TECH
+        TECH --> VENDOR
     end
 
-    subgraph HOSTING["Hosting"]
-        DHR["Deployment Hosting Resource"]
+    subgraph INFRASTRUCTURE["Infrastructure"]
         HR["Hosting Resource"]
-        HRT["Hosting Resource Type"]
-        HRK["Hosting Resource Kind"]
-        DHRR["Deployment Hosting Role"]
+        NET["Network"]
+        DEPLOY --> HR
+        HR --> NET
+        HR --> VENDOR
     end
 
-    subgraph NETWORK["Network"]
-        HRN["Hosting Resource Network"]
-        N["Network"]
-        NK["Network Kind"]
+    subgraph CROSSCUTTING["Cross-cutting Information"]
+        LC["Lifecycle"]
+        LABEL["Label"]
+        SN --> LC
+        SN --> LABEL
+        DEP --> LABEL
     end
-
-    SN --> CAP
-    SN --> SC
-    SCG --> SC
-    CAP -.-> SC
-    SC --> DEP
-
-    SC --> SCT
-    SCT --> TV
-    TV --> TP
-    TP --> TT
-    TP --> V
-
-    DEP --> DHR
-    DHR --> HR
-    DHR --> DHRR
-
-    HR --> HRT
-    HRT --> HRK
-    HRT --> V
-    HR --> HR
-
-    HR --> HRN
-    HRN --> N
-    N --> NK
-    N --> N
 ```
 
-*Conceptual overview only. Refer to the individual DBML modules for exact relationships, cardinalities and integrity constraints.*
+Conceptual overview only. Refer to the individual DBML modules for exact relationships, cardinalities and integrity constraints.
 
-## 5. DBML modules
+## 4. DBML Module Catalog
 
-| Module | Responsibility |
+The data model is split into cohesive modules, each covering a specific entity family or architectural domain.
+
+| Module | Purpose |
 |---|---|
-| `vendor.dbml` | Vendor catalogue |
-| `system-node.dbml` | System Nodes and business architecture |
-| `service-component.dbml` | Service Components and their organization |
-| `deployment.dbml` | Operational Deployments |
-| `technology.dbml` | Technology catalogue and associations |
-| `hosting.dbml` | Hosting Resource catalogue, instances and deployment associations |
-| `network.dbml` | Logical networks and Hosting Resource membership |
+| `system-node.dbml` | Defines System Nodes, their kinds, specialization points and membership hierarchy |
+| `capability.dbml` | Defines Capability specialization, nature and associated functional or technical assets |
+| `service-component.dbml` | Defines Service Component specialization, nature and organizational ownership |
+| `dependency.dbml` | Defines dependencies between System Nodes and their execution characteristics |
+| `protocol.dbml` | Defines the protocol catalogue and OSI layer classification |
+| `organization.dbml` | Defines organizational entities, levels and hierarchy |
+| `actor.dbml` | Defines actor specialization and organizational association |
+| `deployment.dbml` | Defines operational realizations of Service Components |
+| `healthiness.dbml` | Defines deployment health status and historical health events |
+| `lifecycle.dbml` | Defines lifecycle statuses and lifecycle event history for System Nodes |
+| `technology.dbml` | Defines technology types, products, versions and Service Component technology associations |
+| `vendor.dbml` | Defines vendors providing technology products, hosting products and services |
+| `hosting.dbml` | Defines hosting resource kinds, types, resources and Deployment associations |
+| `network.dbml` | Defines logical networks, their hierarchy and Hosting Resource associations |
+| `label.dbml` | Defines labels, categories and associations with System Nodes and Dependencies |
 
-## 6. Source of truth
+Each module is documented independently and contains its own models, Modeling Decisions and Integrity Constraints.
 
-The individual DBML modules are the **single source of truth** for the data model.
+## 5. Scope and Modeling Boundaries
 
-They define:
-- Entities and attributes
-- Relationships and references
-- Catalogue records
-- Modeling decisions
-- Domain integrity constraints
+The data model intentionally focuses on architectural representation rather than exhaustive technical inventory or operational control.
 
-This document provides a high-level overview only.
+Examples of these boundaries include:
+- Deployments represent logical operational realizations, not necessarily every runtime instance
+- Hosting Resources can be documented at different levels of granularity
+- Networks represent logical network contexts, not network connectivity or traffic flows
+- Technology associations represent the theoretical technology stack, not necessarily the actual runtime inventory
+- Dependencies describe architectural relationships and do not constitute an orchestration mechanism
+- Healthiness records operational observations without requiring a centralized monitoring or aggregation engine
 
-It MUST NOT introduce modeling rules or constraints that are not defined in the corresponding DBML modules.
+The model can represent partial architectural information without requiring every technical detail to be documented.
+
+## 6. Documentation Structure and Source of Truth
+
+The data model documentation is organized into distinct documents with different responsibilities:
+
+| Document | Responsibility |
+|---|---|
+| `README.md` | Documentation entry point, organization and conventions |
+| `OVERVIEW.md` | Informative conceptual overview of the data model |
+| `MODELING-DECISIONS.md` | Normative global modeling decisions |
+| `AGENTS.md` | Normative guidelines for AI agents |
+| `ROADMAP.md` | Prospective evolutions and open topics |
+| `modules/*.dbml` | Normative entity definitions, modeling decisions and integrity constraints |
+
+The individual DBML modules are the authoritative source for the detailed data model.
+
+This overview is informative and MUST NOT introduce modeling rules, relationships or constraints that are not defined in the corresponding normative documentation.
