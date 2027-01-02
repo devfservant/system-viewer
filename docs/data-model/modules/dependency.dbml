@@ -157,19 +157,20 @@ Dependencies sharing the same execution_order are considered parallel.
 Dependencies with different execution_order values are considered sequential, in ascending order.
 NULL means that no execution order is defined.
 
+execution_order represents an indicative processing order and does not constitute an orchestration mechanism.
+
 MVP SCOPE AND LIMITATIONS:
 
 The execution order is global for a given dependent System Node.
-
 All dependencies of the same dependent System Node share a single execution ordering context.
 
 The model does not support:
-- Multiple independent execution plans for the same dependent System Node
+- Multiple execution plans for the same dependent System Node
 - Different execution orders depending on the business use case
 - Conditional execution or branching
 - Explicit dependencies between execution stages
 
-This limitation is accepted for the MVP.
+These limitations are accepted for the MVP.
 
 A future evolution MAY introduce an explicit execution plan entity to support multiple execution contexts.
 
@@ -214,7 +215,5 @@ INTEGRITY CONSTRAINTS
 7. ATOMICITY AND CONCURRENCY
 
 Concurrent operations MUST NOT allow invalid references or inconsistent domain state.
-
-All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
 ===============================================================================
 */

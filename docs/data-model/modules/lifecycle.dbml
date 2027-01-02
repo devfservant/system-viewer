@@ -143,7 +143,5 @@ For each System Node:
 
 - Concurrent lifecycle event operations for the same System Node MUST NOT produce conflicting or invalid histories
 - Lifecycle history validation and persistence MUST be performed atomically
-
-All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
 ===============================================================================
 */

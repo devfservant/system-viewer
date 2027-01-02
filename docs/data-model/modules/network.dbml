@@ -165,7 +165,5 @@ INTEGRITY CONSTRAINTS
 6. CONCURRENCY
 
 Concurrent operations MUST NOT allow invalid parent-child relationships, hierarchy cycles or dangling hosting resource associations.
-
-All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
 ===============================================================================
 */

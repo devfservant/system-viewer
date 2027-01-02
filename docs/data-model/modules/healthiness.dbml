@@ -105,6 +105,7 @@ It is informational and unstructured, so it should be used with great caution as
 
 Aggregating health information from multiple sources into a global deployment status is intentionally out of scope.
 The data model does not define how conflicting or concurrent source information should be interpreted.
+As a potential aggregation strategy, the overall health status MAY be determined using the worst reported status across all sources for a given time period.
 
 7. IMPACT ANALYSIS
 
@@ -140,7 +141,5 @@ INTEGRITY CONSTRAINTS
 4. CONCURRENCY
 
 Concurrent operations MUST NOT create overlapping events for the same deployment and source.
-
-All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
 ===============================================================================
 */

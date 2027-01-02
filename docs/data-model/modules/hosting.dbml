@@ -357,7 +357,5 @@ INTEGRITY CONSTRAINTS
 7. CONCURRENCY
 
 Concurrent operations MUST NOT allow duplicate resource types, invalid hierarchy relationships, incompatible resource types or dangling deployment associations.
-
-All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
 ===============================================================================
 */

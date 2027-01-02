@@ -72,7 +72,5 @@ INTEGRITY CONSTRAINTS
 
 - protocol.layer MUST reference an existing protocol_layer.value
 - Each protocol MUST be associated with exactly one protocol_layer
-
-All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
 ===============================================================================
 */

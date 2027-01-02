@@ -60,7 +60,5 @@ Only the 'production' environment is authorized at this stage.
 
 - A deployment MUST NOT reference a deleted service component
 - A deployment MAY be deleted independently of its service component, provided that no other entity references it
-
-All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
 ===============================================================================
 */

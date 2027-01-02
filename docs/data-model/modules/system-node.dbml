@@ -61,9 +61,13 @@ All other combinations are forbidden.
 
 3. CAPABILITY MEMBERSHIP
 
-A capability MUST belong to a service component.
+A capability MUST belong to exactly one service component.
 This membership can be direct or indirect through a capability group.
 A capability group MUST belong directly to a service component.
+
+A capability represents a sufficiently granular functional or technical capability to be unambiguously owned by a single service component.
+Higher-level capabilities spanning multiple service components MUST be decomposed into more granular capabilities.
+When the same capability is independently implemented by multiple service components, a distinct capability System Node MUST be created for each service component.
 
 4. ACTORS
 
@@ -135,7 +139,5 @@ Its corresponding specialization MUST be deleted in the same atomic business ope
 8. CONCURRENCY
 
 Concurrent operations MUST NOT allow invalid parent-child relationships, missing or incompatible specialization records or dangling references.
-
-All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
 ===============================================================================
 */

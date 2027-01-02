@@ -42,7 +42,13 @@ MODELING DECISIONS
 A capability is a specialized System Node.
 Its specific attributes are stored in capability_details.
 
-2. CAPABILITY NATURE
+2. CAPABILITY GRANULARITY
+
+A capability represents a sufficiently granular functional or technical capability to be owned by a single service component.
+Higher-level capabilities spanning multiple service components are outside the scope of a single capability System Node and MUST be decomposed into more granular capabilities.
+When the same capability is independently implemented by multiple service components, each implementation is represented by a distinct capability System Node.
+
+3. CAPABILITY NATURE
 
 A capability has exactly one nature:
 - feature
@@ -53,25 +59,25 @@ A capability has exactly one nature:
 - automation
 The nature determines the semantic classification of the capability.
 
-3. DETAILS
+4. DETAILS
 
 details provides optional complementary information about the nature and characteristics of the capability.
 It MUST NOT contain sensitive information, such as credentials, secret values, passwords or API keys.
 
-4. FILE ASSETS
+5. FILE ASSETS
 
 A file_asset represents an asset associated with a file.
 Its location or identity is represented by file_reference.
 file_reference is a logical reference and MUST NOT be interpreted as a physical filesystem path.
 
-5. SECRET ASSETS
+6. SECRET ASSETS
 
 A secret_asset represents an asset associated with sensitive information, such as credentials or secrets.
 The actual secret value is managed externally.
 secret_reference identifies the externally managed secret without exposing its value in SystemViewer.
 expiration_date MAY be used to represent the expiration date of the asset.
 
-6. AUTOMATION
+7. AUTOMATION
 
 An automation represents an automated process or operation.
 scheduling MAY contain a cron expression defining its execution schedule.
@@ -111,8 +117,5 @@ expiration_date is optional.
 
 - scheduling MAY optionally be set, only when nature = 'automation'
 - scheduling MUST follow `<5-field Unix cron-expression> <IANA-timezone>` when provided
-
-All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
-
 ===============================================================================
 */

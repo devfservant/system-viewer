@@ -128,7 +128,5 @@ INTEGRITY CONSTRAINTS
 9. ATOMICITY AND CONCURRENCY
 
 Concurrent operations MUST NOT allow duplicate Labels or inconsistent associations.
-
-All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
 ===============================================================================
 */

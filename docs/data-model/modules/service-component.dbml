@@ -117,7 +117,5 @@ INTEGRITY CONSTRAINTS
 5. CONCURRENCY
 
 Concurrent operations MUST NOT create duplicate ownership assignments or invalid references.
-
-All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
 ===============================================================================
 */

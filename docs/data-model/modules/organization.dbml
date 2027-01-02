@@ -100,7 +100,5 @@ This guarantee assumes that the hierarchy ordering remains valid.
 7. CONCURRENCY
 
 Concurrent operations MUST NOT allow duplicate organization names within the same parent or invalid hierarchical relationships.
-
-All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
 ===============================================================================
 */

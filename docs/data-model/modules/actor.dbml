@@ -57,7 +57,5 @@ INTEGRITY CONSTRAINTS
 4. CONCURRENCY
 
 Concurrent operations MUST NOT create missing or incompatible specialization records or invalid organizational associations.
-
-All integrity constraints MUST be enforced by the domain layer, independently of the persistence implementation.
 ===============================================================================
 */
